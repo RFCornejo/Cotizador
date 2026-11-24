@@ -17,18 +17,30 @@ MAD_DIR = os.path.join(BASE_DIR, "MAD")
 # CARGA E INDEXACIÓN DEL CATÁLOGO DE MODELOS Y MAESTRO MAD
 # ==============================================================================
 
+def _hash_carpeta(carpeta):
+    if not os.path.exists(carpeta):
+        return ""
+    items = []
+    for f in sorted(os.listdir(carpeta)):
+        p = os.path.join(carpeta, f)
+        if os.path.isfile(p):
+            items.append(f"{f}:{os.path.getmtime(p)}:{os.path.getsize(p)}")
+    return hashlib.md5(";".join(items).encode()).hexdigest()
+
 @st.cache_data(show_spinner=False)
-def obtener_catalogo():
+def obtener_catalogo(_hash_key):
     return pbd.indexar_modelos_bd(BD_DIR)
 
 @st.cache_resource(show_spinner=False)
-def obtener_catalogo_mad():
+def obtener_catalogo_mad(_hash_key):
     return pmad.cargar_catalogo_mad(MAD_DIR)
 
 with st.spinner("⏳ Cargando catálogo de modelos y maestro de materiales (MAD)..."):
-    catalogo = obtener_catalogo()
+    _bd_h = _hash_carpeta(BD_DIR)
+    _mad_h = _hash_carpeta(MAD_DIR)
+    catalogo = obtener_catalogo(_bd_h)
     try:
-        df_mad, mad_lookup = obtener_catalogo_mad()
+        df_mad, mad_lookup = obtener_catalogo_mad(_mad_h)
         mad_disponible = True
     except Exception as e:
         df_mad = pd.DataFrame()

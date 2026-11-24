@@ -51,14 +51,14 @@ def indexar_modelos_bd(carpeta_bd="BD"):
     if not os.path.exists(carpeta_bd):
         return []
 
-    bd_files = sorted(glob.glob(os.path.join(carpeta_bd, "*.xls")))
+    bd_files = sorted(list(set(glob.glob(os.path.join(carpeta_bd, "*.xls")) + glob.glob(os.path.join(carpeta_bd, "*.xml")))))
     model_index = []
     ns = {'ss': 'urn:schemas-microsoft-com:office:spreadsheet'}
 
     for fpath in bd_files:
         fname = os.path.basename(fpath)
         # Extraer familia a partir del nombre del archivo: TOYOTA-HILUX.xls -> Hilux
-        familia = fname.replace("TOYOTA-", "").replace(".xls", "").title()
+        familia = fname.replace("TOYOTA-", "").replace(".xls", "").replace(".xml", "").title()
         
         try:
             root = _leer_xml_root(fpath)

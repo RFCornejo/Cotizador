@@ -36,5 +36,6 @@ echo ====================================================
 echo.
 
 set STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
-"%PYTHON_EXE%" -m streamlit run app_preciario.py --browser.gatherUsageStats false
+start http://localhost:8501
+"%PYTHON_EXE%" -m streamlit run app_preciario.py --browser.gatherUsageStats false --server.headless false
 pause

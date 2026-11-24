@@ -1,0 +1,979 @@
+<?xml version="1.0"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:o="urn:schemas-microsoft-com:office:office"
+ xmlns:x="urn:schemas-microsoft-com:office:excel"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:html="http://www.w3.org/TR/REC-html40">
+ <DocumentProperties xmlns="urn:schemas-microsoft-com:office:office">
+  <Author>Rodrigo Fuentes Cornejo</Author>
+  <LastAuthor>Rodrigo Fuentes Cornejo</LastAuthor>
+  <Created>2026-11-24T21:13:39Z</Created>
+  <LastSaved>2026-11-24T21:13:42Z</LastSaved>
+  <Version>16.00</Version>
+ </DocumentProperties>
+ <OfficeDocumentSettings xmlns="urn:schemas-microsoft-com:office:office">
+  <AllowPNG/>
+ </OfficeDocumentSettings>
+ <ExcelWorkbook xmlns="urn:schemas-microsoft-com:office:excel">
+  <WindowHeight>11565</WindowHeight>
+  <WindowWidth>28800</WindowWidth>
+  <WindowTopX>32760</WindowTopX>
+  <WindowTopY>32760</WindowTopY>
+  <ProtectStructure>False</ProtectStructure>
+  <ProtectWindows>False</ProtectWindows>
+ </ExcelWorkbook>
+ <Styles>
+  <Style ss:ID="Default" ss:Name="Normal">
+   <Alignment ss:Vertical="Bottom"/>
+   <Borders/>
+   <Font ss:FontName="Aptos Narrow" x:Family="Swiss" ss:Size="11"
+    ss:Color="#000000"/>
+   <Interior/>
+   <NumberFormat/>
+   <Protection/>
+  </Style>
+  <Style ss:ID="s48" ss:Name="Millares">
+   <NumberFormat ss:Format="_-* #,##0.00_-;\-* #,##0.00_-;_-* &quot;-&quot;??_-;_-@_-"/>
+  </Style>
+  <Style ss:ID="m2556137338460">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+   </Borders>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="16" ss:Color="#000000"/>
+   <Interior ss:Color="#F2F2F2" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="m2556137338480">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:Rotate="90"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+   </Borders>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="11" ss:Color="#000000"/>
+   <Interior ss:Color="#F2F2F2" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="m2556137338500">
+   <Alignment ss:Horizontal="Left" ss:Vertical="Center"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+   </Borders>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Color="#000000"/>
+   <Interior ss:Color="#F2F2F2" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="m2556137338520">
+   <Alignment ss:Horizontal="Left" ss:Vertical="Center"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+   </Borders>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Color="#000000"/>
+   <Interior ss:Color="#F2F2F2" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="m2556137338540">
+   <Alignment ss:Horizontal="Left" ss:Vertical="Center"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+   </Borders>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Color="#000000"/>
+   <Interior ss:Color="#F2F2F2" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="m2556137338560">
+   <Alignment ss:Horizontal="Left" ss:Vertical="Center"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+   </Borders>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Color="#000000"/>
+   <Interior ss:Color="#F2F2F2" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="m2556137338580">
+   <Alignment ss:Horizontal="Left" ss:Vertical="Center"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+   </Borders>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Color="#000000"/>
+   <Interior ss:Color="#F2F2F2" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="m2556137342768">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+   </Borders>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="16" ss:Color="#000000"/>
+  </Style>
+  <Style ss:ID="m2556137342788">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+   </Borders>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="16" ss:Color="#000000"
+    ss:Bold="1"/>
+   <Interior ss:Color="#D0D0D0" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="m2556137342808">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+   </Borders>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="16" ss:Color="#000000"
+    ss:Bold="1"/>
+   <Interior ss:Color="#D0D0D0" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="m2556137342828">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:Rotate="90"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+   </Borders>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Color="#000000"/>
+   <Interior ss:Color="#DDEBF7" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="m2556137342848">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:Rotate="90"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+   </Borders>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Color="#000000"/>
+   <Interior ss:Color="#DDEBF7" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="m2556137342868">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:Rotate="90"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+   </Borders>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="12" ss:Color="#000000"/>
+   <Interior ss:Color="#E2EFDA" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="m2556137342888">
+   <Alignment ss:Horizontal="Left" ss:Vertical="Center"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+   </Borders>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="12" ss:Color="#000000"/>
+   <Interior ss:Color="#F2F2F2" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="m2556137342908">
+   <Alignment ss:Horizontal="Left" ss:Vertical="Center"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+   </Borders>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="12" ss:Color="#000000"/>
+   <Interior ss:Color="#E2EFDA" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="m2556137342928">
+   <Alignment ss:Horizontal="Left" ss:Vertical="Center"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+   </Borders>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="12" ss:Color="#000000"/>
+   <Interior ss:Color="#E2EFDA" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="s62">
+   <Alignment ss:Horizontal="Right" ss:Vertical="Bottom"/>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="16" ss:Color="#000000"/>
+  </Style>
+  <Style ss:ID="s63">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+   </Borders>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="9" ss:Color="#000000"/>
+   <Interior ss:Color="#F2F2F2" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="s64">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+   </Borders>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="14" ss:Color="#000000"/>
+   <Interior ss:Color="#F2F2F2" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="s65">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+   </Borders>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Color="#000000"/>
+   <Interior ss:Color="#FFFFFF" ss:Pattern="ThinDiagStripe"
+    ss:PatternColor="#000000"/>
+  </Style>
+  <Style ss:ID="s66">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+   </Borders>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Color="#000000"/>
+   <NumberFormat ss:Format="Fixed"/>
+  </Style>
+  <Style ss:ID="s67">
+   <Alignment ss:Horizontal="Left" ss:Vertical="Center"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+   </Borders>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Color="#000000"/>
+   <Interior ss:Color="#DDEBF7" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="s68">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+   </Borders>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Color="#000000"/>
+   <Interior ss:Color="#DDEBF7" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="s69">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"
+     ss:Color="#000000"/>
+   </Borders>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="9" ss:Color="#000000"/>
+  </Style>
+  <Style ss:ID="s71" ss:Parent="s48">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+   <Borders>
+    <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
+    <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
+    <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
+    <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
+   </Borders>
+   <Font ss:FontName="Toyota Display" x:Family="Swiss" ss:Size="8"
+    ss:Color="#000000"/>
+  </Style>
+  <Style ss:ID="s73">
+   <NumberFormat ss:Format="Fixed"/>
+  </Style>
+  <Style ss:ID="s128">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="26" ss:Color="#FFFFFF"/>
+   <Interior ss:Color="#000000" ss:Pattern="Solid"/>
+  </Style>
+  <Style ss:ID="s129">
+   <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="18" ss:Color="#000000"/>
+  </Style>
+  <Style ss:ID="s130">
+   <Alignment ss:Horizontal="Left" ss:Vertical="Center"/>
+   <Font ss:FontName="Calibri" x:Family="Swiss" ss:Size="12" ss:Color="#000000"/>
+  </Style>
+ </Styles>
+ <Worksheet ss:Name="BZ4X-1109">
+  <Table ss:ExpandedColumnCount="28" ss:ExpandedRowCount="31" x:FullColumns="1"
+   x:FullRows="1" ss:DefaultColumnWidth="60" ss:DefaultRowHeight="15">
+   <Column ss:Width="8.25"/>
+   <Column ss:Width="38.25"/>
+   <Column ss:Width="7.5"/>
+   <Column ss:Width="160.5"/>
+   <Column ss:Width="75"/>
+   <Column ss:Width="40.5"/>
+   <Column ss:Width="13.5"/>
+   <Column ss:Width="51.75"/>
+   <Column ss:Width="43.5" ss:Span="19"/>
+   <Row ss:Index="2" ss:AutoFitHeight="0" ss:Height="25.5">
+    <Cell ss:Index="28" ss:StyleID="s62"><Data ss:Type="String">Gerencia de Servicio</Data></Cell>
+   </Row>
+   <Row ss:AutoFitHeight="0" ss:Height="45">
+    <Cell ss:Index="2" ss:MergeAcross="26" ss:StyleID="s128"><Data ss:Type="String">PRECIOS SUGERIDOS DE MANTENIMIENTOS PERIӄICOS TOYOTA-BZ4X BEV 4X4</Data></Cell>
+   </Row>
+   <Row ss:AutoFitHeight="0" ss:Height="43.5">
+    <Cell ss:Index="2" ss:MergeAcross="4" ss:StyleID="s129"><Data ss:Type="String">Aplica al siguiente bZ4X BEV 4x4:</Data></Cell>
+    <Cell ss:Index="8" ss:MergeAcross="4" ss:StyleID="s130"><Data ss:Type="String">XEAM15L-MWDHQW_B4</Data></Cell>
+   </Row>
+   <Row ss:AutoFitHeight="0" ss:Height="29.25">
+    <Cell ss:Index="2" ss:MergeAcross="4" ss:StyleID="m2556137338460"><Data
+      ss:Type="String">MANTENIMIENTOS</Data></Cell>
+    <Cell ss:Index="8" ss:StyleID="s63"><Data ss:Type="String">Inspecci&#976903;ratuita</Data></Cell>
+    <Cell ss:StyleID="s64"><Data ss:Type="String">10K</Data></Cell>
+    <Cell ss:StyleID="s64"><Data ss:Type="String">20K</Data></Cell>
+    <Cell ss:StyleID="s64"><Data ss:Type="String">30K</Data></Cell>
+    <Cell ss:StyleID="s64"><Data ss:Type="String">40K</Data></Cell>
+    <Cell ss:StyleID="s64"><Data ss:Type="String">50K</Data></Cell>
+    <Cell ss:StyleID="s64"><Data ss:Type="String">60K</Data></Cell>
+    <Cell ss:StyleID="s64"><Data ss:Type="String">70K</Data></Cell>
+    <Cell ss:StyleID="s64"><Data ss:Type="String">80K</Data></Cell>
+    <Cell ss:StyleID="s64"><Data ss:Type="String">90K</Data></Cell>
+    <Cell ss:StyleID="s64"><Data ss:Type="String">100K</Data></Cell>
+    <Cell ss:StyleID="s64"><Data ss:Type="String">110K</Data></Cell>
+    <Cell ss:StyleID="s64"><Data ss:Type="String">120K</Data></Cell>
+    <Cell ss:StyleID="s64"><Data ss:Type="String">130K</Data></Cell>
+    <Cell ss:StyleID="s64"><Data ss:Type="String">140K</Data></Cell>
+    <Cell ss:StyleID="s64"><Data ss:Type="String">150K</Data></Cell>
+    <Cell ss:StyleID="s64"><Data ss:Type="String">160K</Data></Cell>
+    <Cell ss:StyleID="s64"><Data ss:Type="String">170K</Data></Cell>
+    <Cell ss:StyleID="s64"><Data ss:Type="String">180K</Data></Cell>
+    <Cell ss:StyleID="s64"><Data ss:Type="String">190K</Data></Cell>
+    <Cell ss:StyleID="s64"><Data ss:Type="String">200K</Data></Cell>
+   </Row>
+   <Row ss:Index="7" ss:AutoFitHeight="0" ss:Height="33.75">
+    <Cell ss:Index="2" ss:MergeDown="4" ss:StyleID="m2556137338480"><Data
+      ss:Type="String">MANO DE OBRA</Data></Cell>
+    <Cell ss:Index="4" ss:MergeAcross="2" ss:StyleID="m2556137338500"><Data
+      ss:Type="String">Tiempo de mantenimiento(horas)</Data></Cell>
+    <Cell ss:Index="8" ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">0.5</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">0.9</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">0.5</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">1.3</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">0.5</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">0.9</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">0.5</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">1.3</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">0.5</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">0.9</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">0.5</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">1.3</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">0.5</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">0.9</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">0.5</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">2.4</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">0.5</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">0.9</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">0.5</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">1.3</Data></Cell>
+   </Row>
+   <Row ss:AutoFitHeight="0" ss:Height="33.75">
+    <Cell ss:Index="4" ss:MergeAcross="2" ss:StyleID="m2556137338520"><Data
+      ss:Type="String">Servicio Mant. Mano Obra (DLR MCT)</Data></Cell>
+    <Cell ss:Index="8" ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">145.5</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">261.89999999999998</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">145.5</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">378.3</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">145.5</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">261.89999999999998</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">145.5</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">378.3</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">145.5</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">261.89999999999998</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">145.5</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">378.3</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">145.5</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">261.89999999999998</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">145.5</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">698.4</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">145.5</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">261.89999999999998</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">145.5</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">378.3</Data></Cell>
+   </Row>
+   <Row ss:AutoFitHeight="0" ss:Height="33.75">
+    <Cell ss:Index="4" ss:MergeAcross="2" ss:StyleID="m2556137338540"><Data
+      ss:Type="String">Servicio Balanceo A (DLR MCT)</Data></Cell>
+    <Cell ss:Index="8" ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">104.76</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">104.76</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">104.76</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">104.76</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">104.76</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">104.76</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">104.76</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">104.76</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">104.76</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">104.76</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">104.76</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">104.76</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">104.76</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">104.76</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">104.76</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">104.76</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">104.76</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">104.76</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">104.76</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">104.76</Data></Cell>
+   </Row>
+   <Row ss:AutoFitHeight="0" ss:Height="33.75">
+    <Cell ss:Index="4" ss:MergeAcross="2" ss:StyleID="m2556137338560"><Data
+      ss:Type="String">Servicio Lavado A (DLR MCT)</Data></Cell>
+    <Cell ss:Index="8" ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+   </Row>
+   <Row ss:AutoFitHeight="0" ss:Height="33.75">
+    <Cell ss:Index="4" ss:MergeAcross="2" ss:StyleID="m2556137338580"><Data
+      ss:Type="String">Gastos Operativos A</Data></Cell>
+    <Cell ss:Index="8" ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+   </Row>
+   <Row ss:Index="13" ss:AutoFitHeight="0" ss:Height="33.75">
+    <Cell ss:Index="2" ss:MergeDown="2" ss:StyleID="m2556137342828"><Data
+      ss:Type="String">REPUESTOS</Data></Cell>
+    <Cell ss:Index="4" ss:StyleID="s67"><Data ss:Type="String">Materiales Cat. A (DLR MCT)</Data></Cell>
+    <Cell ss:StyleID="s68"><Data ss:Type="String">MP-MO-0007</Data></Cell>
+    <Cell ss:StyleID="s68"><Data ss:Type="String">1</Data></Cell>
+    <Cell ss:Index="8" ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">41</Data></Cell>
+   </Row>
+   <Row ss:AutoFitHeight="0" ss:Height="33.75">
+    <Cell ss:Index="4" ss:StyleID="s67"><Data ss:Type="String">ELEMENTO, REFINAD</Data></Cell>
+    <Cell ss:StyleID="s68"><Data ss:Type="String">8713942050</Data></Cell>
+    <Cell ss:StyleID="s68"><Data ss:Type="String">1</Data></Cell>
+    <Cell ss:Index="8" ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">285.98</Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">285.98</Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">285.98</Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">285.98</Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">285.98</Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">285.98</Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">285.98</Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">285.98</Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">285.98</Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">285.98</Data></Cell>
+   </Row>
+   <Row ss:AutoFitHeight="0" ss:Height="33.75">
+    <Cell ss:Index="4" ss:StyleID="s67"><Data ss:Type="String">Caja de bateria de tracci&#976936;DLR MCT)</Data></Cell>
+    <Cell ss:StyleID="s68"><Data ss:Type="String">MP-MO-0013</Data></Cell>
+    <Cell ss:StyleID="s68"><Data ss:Type="String">1</Data></Cell>
+    <Cell ss:Index="8" ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">31.68</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">31.68</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">31.68</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">31.68</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">31.68</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">31.68</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">31.68</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">31.68</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">31.68</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">31.68</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">31.68</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">31.68</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">31.68</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">31.68</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">31.68</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">31.68</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">31.68</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">31.68</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">31.68</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">31.68</Data></Cell>
+   </Row>
+   <Row ss:Index="17" ss:AutoFitHeight="0" ss:Height="33.75">
+    <Cell ss:Index="2" ss:MergeDown="3" ss:StyleID="m2556137342848"><Data
+      ss:Type="String">FLUIDOS</Data></Cell>
+    <Cell ss:Index="4" ss:StyleID="s67"><Data ss:Type="String">PROD.QUIMICOS</Data></Cell>
+    <Cell ss:StyleID="s68"><Data ss:Type="String">0888602605</Data></Cell>
+    <Cell ss:StyleID="s68"><Data ss:Type="String">2</Data></Cell>
+    <Cell ss:Index="8" ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">561.41</Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">561.41</Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+   </Row>
+   <Row ss:AutoFitHeight="0" ss:Height="33.75">
+    <Cell ss:Index="4" ss:StyleID="s67"><Data ss:Type="String">EV COOLANT</Data></Cell>
+    <Cell ss:StyleID="s68"><Data ss:Type="String">0888901605</Data></Cell>
+    <Cell ss:StyleID="s68"><Data ss:Type="String">16</Data></Cell>
+    <Cell ss:Index="8" ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">867.33</Data></Cell>
+   </Row>
+   <Row ss:AutoFitHeight="0" ss:Height="33.75">
+    <Cell ss:Index="4" ss:StyleID="s67"><Data ss:Type="String">SLLC ROSADO</Data></Cell>
+    <Cell ss:StyleID="s68"><Data ss:Type="String">0888980071</Data></Cell>
+    <Cell ss:StyleID="s68"><Data ss:Type="String">2</Data></Cell>
+    <Cell ss:Index="8" ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">311.74</Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+   </Row>
+   <Row ss:AutoFitHeight="0" ss:Height="33.75">
+    <Cell ss:Index="4" ss:StyleID="s67"><Data ss:Type="String">LIQUIDO DE FRENO</Data></Cell>
+    <Cell ss:StyleID="s68"><Data ss:Type="String">0882380010</Data></Cell>
+    <Cell ss:StyleID="s68"><Data ss:Type="String">2</Data></Cell>
+    <Cell ss:Index="8" ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">54.52</Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">54.52</Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">54.52</Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">54.52</Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">54.52</Data></Cell>
+   </Row>
+   <Row ss:Index="22" ss:AutoFitHeight="0" ss:Height="33.75">
+    <Cell ss:Index="2" ss:MergeDown="2" ss:StyleID="m2556137342868"><Data
+      ss:Type="String">SUB TOTALES</Data></Cell>
+    <Cell ss:Index="4" ss:MergeAcross="2" ss:StyleID="m2556137342888"><Data
+      ss:Type="String">Sub-Total Mano de Obra</Data></Cell>
+    <Cell ss:Index="8" ss:StyleID="s66"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">332.26</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">448.66</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">332.26</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">565.05999999999995</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">332.26</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">448.66</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">332.26</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">565.05999999999995</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">332.26</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">448.66</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">332.26</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">565.05999999999995</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">332.26</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">448.66</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">332.26</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">885.16</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">332.26</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">448.66</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">332.26</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">565.05999999999995</Data></Cell>
+   </Row>
+   <Row ss:AutoFitHeight="0" ss:Height="33.75">
+    <Cell ss:Index="4" ss:MergeAcross="2" ss:StyleID="m2556137342908"><Data
+      ss:Type="String">Sub-Total Repuestos</Data></Cell>
+    <Cell ss:Index="8" ss:StyleID="s66"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">72.680000000000007</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">358.66</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">72.680000000000007</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">358.66</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">72.680000000000007</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">358.66</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">72.680000000000007</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">358.66</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">72.680000000000007</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">358.66</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">72.680000000000007</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">358.66</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">72.680000000000007</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">358.66</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">72.680000000000007</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">358.66</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">72.680000000000007</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">358.66</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">72.680000000000007</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">358.66</Data></Cell>
+   </Row>
+   <Row ss:AutoFitHeight="0" ss:Height="33.75">
+    <Cell ss:Index="4" ss:MergeAcross="2" ss:StyleID="m2556137342928"><Data
+      ss:Type="String">Sub-Total Fluidos</Data></Cell>
+    <Cell ss:Index="8" ss:StyleID="s66"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">54.52</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">615.92999999999995</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">54.52</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">927.67</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">921.85</Data></Cell>
+   </Row>
+   <Row ss:Index="26" ss:AutoFitHeight="0" ss:Height="33.75">
+    <Cell ss:Index="2" ss:MergeAcross="3" ss:MergeDown="1"
+     ss:StyleID="m2556137342768"><Data ss:Type="String">PRECIO TOTAL DEL MANTENIMIENTO</Data></Cell>
+    <Cell ss:StyleID="s69"><Data ss:Type="String">S/ IGV</Data></Cell>
+    <Cell ss:Index="8" ss:StyleID="s66"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">404.94</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">807.32</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">404.94</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">978.24</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">404.94</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">807.32</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">404.94</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">1539.65</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">404.94</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">807.32</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">404.94</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">978.24</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">404.94</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">807.32</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">404.94</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">2171.4899999999998</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">404.94</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">807.32</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">404.94</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">1845.57</Data></Cell>
+   </Row>
+   <Row ss:AutoFitHeight="0" ss:Height="33.75">
+    <Cell ss:Index="6" ss:StyleID="s69"><Data ss:Type="String">INC. IGV</Data></Cell>
+    <Cell ss:Index="8" ss:StyleID="s66"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">477.83</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">952.64</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">477.83</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">1154.32</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">477.83</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">952.64</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">477.83</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">1816.79</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">477.83</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">952.64</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">477.83</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">1154.32</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">477.83</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">952.64</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">477.83</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">2562.36</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">477.83</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">952.64</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">477.83</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">2177.77</Data></Cell>
+   </Row>
+   <Row ss:Index="29" ss:AutoFitHeight="0" ss:Height="59.625">
+    <Cell ss:Index="2" ss:MergeAcross="4" ss:StyleID="m2556137342788"><Data
+      ss:Type="String">PRECIO FINAL DE MANTENIMIENTO CONVENIENTE&#10;(inc. IGV)</Data></Cell>
+    <Cell ss:Index="8" ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s71"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s71"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">531</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">531</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">531</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">952.64</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">477.83</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">1816.79</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">477.83</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">952.64</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">477.83</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">1154.32</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">477.83</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">952.64</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">477.83</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">2562.36</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">477.83</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">952.64</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">477.83</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">2177.77</Data></Cell>
+   </Row>
+   <Row ss:AutoFitHeight="0" ss:Height="50.625">
+    <Cell ss:Index="2" ss:MergeAcross="4" ss:StyleID="m2556137342808"><ss:Data
+      ss:Type="String" xmlns="http://www.w3.org/TR/REC-html40"><B><Font
+        html:Color="#000000">REEMBOLSO TDP AL DLR (por Orden de Compra)&#10;</Font><Font
+        html:Color="#FF0000">(no incluye IGV)</Font></B></ss:Data></Cell>
+    <Cell ss:Index="8" ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">413.04</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">839.94</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">608.88</Data></Cell>
+    <Cell ss:StyleID="s66"><Data ss:Type="Number">0</Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+    <Cell ss:StyleID="s65"><Data ss:Type="String"></Data></Cell>
+   </Row>
+   <Row ss:AutoFitHeight="0" ss:Height="14.625">
+    <Cell ss:Index="9" ss:StyleID="s73"/>
+    <Cell ss:StyleID="s73"/>
+    <Cell ss:StyleID="s73"/>
+    <Cell ss:StyleID="s73"/>
+    <Cell ss:StyleID="s73"/>
+   </Row>
+  </Table>
+  <WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel">
+   <Zoom>71</Zoom>
+   <Selected/>
+   <TopRowVisible>10</TopRowVisible>
+   <Panes>
+    <Pane>
+     <Number>3</Number>
+     <ActiveRow>28</ActiveRow>
+     <ActiveCol>13</ActiveCol>
+    </Pane>
+   </Panes>
+   <ProtectObjects>False</ProtectObjects>
+   <ProtectScenarios>False</ProtectScenarios>
+  </WorksheetOptions>
+ </Worksheet>
+</Workbook>
