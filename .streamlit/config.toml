@@ -2,5 +2,4 @@
 gatherUsageStats = false
 
 [server]
-headless = false
-runOnSave = true
+headless = true

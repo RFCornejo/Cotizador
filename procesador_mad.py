@@ -17,20 +17,10 @@ def cargar_catalogo_mad(carpeta_mad="MAD"):
     mad_xlsx = os.path.join(carpeta_mad, "MAD.xlsx")
     mad_parquet = os.path.join(carpeta_mad, "MAD.parquet")
 
-    regenerar = False
-    if not os.path.exists(mad_parquet):
-        regenerar = True
+    if os.path.exists(mad_parquet):
+        df_mad = pd.read_parquet(mad_parquet, engine='pyarrow')
     elif os.path.exists(mad_xlsx):
-        mtime_xlsx = os.path.getmtime(mad_xlsx)
-        mtime_parquet = os.path.getmtime(mad_parquet)
-        if mtime_xlsx > mtime_parquet:
-            regenerar = True
-
-    if regenerar:
-        if not os.path.exists(mad_xlsx):
-            raise FileNotFoundError(f"No se encontró el archivo {mad_xlsx}")
-        
-        # Leer columnas esenciales de MAD.xlsx
+        # Leer columnas esenciales de MAD.xlsx si no existe parquet
         cols = ['Código', 'Descripción', 'VVP', 'DCTO']
         try:
             df_sample = pd.read_excel(mad_xlsx, nrows=1)
@@ -48,7 +38,7 @@ def cargar_catalogo_mad(carpeta_mad="MAD"):
         # Guardar en parquet para lecturas instantáneas posteriores
         df_mad.to_parquet(mad_parquet, engine='pyarrow', index=False)
     else:
-        df_mad = pd.read_parquet(mad_parquet, engine='pyarrow')
+        raise FileNotFoundError(f"No se encontró ni {mad_parquet} ni {mad_xlsx}")
 
     lookup = construir_indice_mad(df_mad)
     return df_mad, lookup
