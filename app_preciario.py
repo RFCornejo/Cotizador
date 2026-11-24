@@ -198,6 +198,15 @@ if st.session_state.get("current_model_key") != modelo_info["label"]:
 # PARÁMETROS DE COTIZACIÓN
 # ==============================================================================
 
+def fmt_km(col):
+    try:
+        val = int(col)
+        if val == 1000:
+            return "1K"
+        return f"{val // 1000}K"
+    except (ValueError, TypeError):
+        return str(col)
+
 kms_posibles = detalle["kms"]
 
 km_inicio_default = intervalo if intervalo in kms_posibles else kms_posibles[0]
@@ -222,24 +231,38 @@ if km_inicio > km_fin:
     st.error("El KM inicial no puede ser mayor al KM final.")
     st.stop()
 
-incluir_terceros = st.checkbox("Incluir servicios de terceros (Lavado, Balanceo, Gastos Operativos)", value=True)
-
-# KMs del rango
-kms = []
+# KMs del rango antes de exclusiones
+kms_rango = []
 if km_inicio == 0 or km_inicio == 1000:
-    kms = [1000]
+    kms_rango = [1000]
 
-kms += [k for k in kms_posibles if k >= max(intervalo, km_inicio) and k <= km_fin]
-kms = sorted(list(set(kms)))
+kms_rango += [k for k in kms_posibles if k >= max(intervalo, km_inicio) and k <= km_fin]
+kms_rango = sorted(list(set(kms_rango)))
 
-def fmt_km(col):
-    try:
-        val = int(col)
-        if val == 1000:
-            return "1K"
-        return f"{val // 1000}K"
-    except (ValueError, TypeError):
-        return str(col)
+if "kms_excluidos" in st.session_state:
+    st.session_state["kms_excluidos"] = [k for k in st.session_state["kms_excluidos"] if k in kms_rango]
+
+col_opt1, col_opt2 = st.columns([1, 1])
+with col_opt1:
+    incluir_terceros = st.checkbox("Incluir servicios de terceros (Lavado, Balanceo, Gastos Operativos)", value=True)
+with col_opt2:
+    kms_excluidos = st.multiselect(
+        "Excluir mantenimientos del rango (opcional)",
+        options=kms_rango,
+        format_func=lambda k: "1K (1,000 km - Insp. Gratuita)" if k == 1000 else f"{fmt_km(k)} ({k:,} km)",
+        placeholder="Ej: selecciona 15K, 25K, 35K para excluirlos...",
+        key="kms_excluidos"
+    )
+
+kms = [k for k in kms_rango if k not in kms_excluidos]
+if not kms:
+    st.warning("⚠️ Has excluido todos los mantenimientos del rango. Quita al menos uno para generar el preciario.")
+    st.stop()
+
+if kms_excluidos:
+    excl_txt = ", ".join(fmt_km(k) for k in sorted(kms_excluidos))
+    incl_txt = ", ".join(fmt_km(k) for k in kms)
+    st.caption(f"🚫 **Mantenimientos excluidos:** {excl_txt} | ✅ **Incluidos ({len(kms)}):** {incl_txt}")
 
 # ==============================================================================
 # CONFIGURACIÓN DE DESCUENTOS Y MANO DE OBRA
@@ -779,11 +802,17 @@ if st.button("🔄 Restaurar Repuestos y Fluidos originales del modelo (BD/MAD)"
 
 st.markdown("---")
 st.subheader("📥 Opciones de Exportación")
-col_op1, col_op2 = st.columns(2)
+col_op1, col_op2, col_op3 = st.columns(3)
 with col_op1:
     ocultar_codigos = st.checkbox("Ocultar códigos en el reporte", value=False)
 with col_op2:
     ocultar_detalle_rep = st.checkbox("Ocultar detalle de precios unitarios en repuestos y fluidos", value=False)
+with col_op3:
+    unificar_excel = st.checkbox(
+        "Unificar todo en una sola tabla (Excel 1 Hoja)",
+        value=False,
+        help="Une Mano de Obra, Servicios Terceros, Repuestos y Fluidos en una sola tabla continua manteniendo el orden."
+    )
 
 def preparar_tabla_export(df_in, ocultar_cod, ocultar_det=False):
     t = df_in.copy()
@@ -808,7 +837,7 @@ def _hash_df(df_in):
 @st.cache_data(show_spinner=False)
 def _cached_generar_excel(df_hash, tabla_serv_hash, tabla_rep_hash, tabla_flu_hash, tabla_terc_hash,
                            modelo_nombre, km_inicio, km_fin, precio_hh, descuento_mo,
-                           incluir_terceros):
+                           incluir_terceros, kms_excluidos_tup):
     return gep.generar_excel_profesional(
         df=df,
         tabla_serv=tabla_serv_export,
@@ -822,12 +851,33 @@ def _cached_generar_excel(df_hash, tabla_serv_hash, tabla_rep_hash, tabla_flu_ha
         descuento_mo=descuento_mo,
         descuento_extra=0,
         incluir_terceros=incluir_terceros,
+        kms_excluidos=list(kms_excluidos_tup),
+    )
+
+@st.cache_data(show_spinner=False)
+def _cached_generar_excel_una_hoja(df_hash, tabla_serv_hash, tabla_rep_hash, tabla_flu_hash, tabla_terc_hash,
+                                    modelo_nombre, km_inicio, km_fin, precio_hh, descuento_mo,
+                                    incluir_terceros, kms_excluidos_tup, unificar_tabla):
+    return gep.generar_excel_detallado_una_hoja(
+        df=df,
+        tabla_serv=tabla_serv_export,
+        tabla_repuestos=tabla_rep_export,
+        tabla_fluidos=tabla_flu_export,
+        tabla_terc=tabla_terc_export if incluir_terceros else None,
+        modelo_nombre=modelo_nombre,
+        km_inicio=km_inicio,
+        km_fin=km_fin,
+        precio_hh=precio_hh,
+        descuento_mo=descuento_mo,
+        incluir_terceros=incluir_terceros,
+        kms_excluidos=list(kms_excluidos_tup),
+        unificar_tabla=unificar_tabla,
     )
 
 @st.cache_data(show_spinner=False)
 def _cached_generar_pdf_resumido(df_hash, tabla_serv_hash, tabla_rep_hash, tabla_flu_hash, tabla_terc_hash,
                                   modelo_nombre, km_inicio, km_fin, precio_hh, descuento_mo,
-                                  incluir_terceros):
+                                  incluir_terceros, kms_excluidos_tup):
     return gpp.generar_pdf_resumido(
         df=df,
         modelo_nombre=modelo_nombre,
@@ -837,12 +887,14 @@ def _cached_generar_pdf_resumido(df_hash, tabla_serv_hash, tabla_rep_hash, tabla
         descuento_mo=descuento_mo,
         descuento_extra=0,
         incluir_terceros=incluir_terceros,
+        kms_excluidos=list(kms_excluidos_tup),
     )
 
 @st.cache_data(show_spinner=False)
 def _cached_generar_pdf_detallado(df_hash, tabla_serv_hash, tabla_rep_hash, tabla_flu_hash, tabla_terc_hash,
                                    modelo_nombre, km_inicio, km_fin, precio_hh, descuento_mo,
-                                   incluir_terceros, cols_fijas_serv, cols_fijas_rep, cols_fijas_flu):
+                                   incluir_terceros, cols_fijas_serv, cols_fijas_rep, cols_fijas_flu,
+                                   kms_excluidos_tup):
     return gpp.generar_pdf_detallado(
         df=df,
         tabla_serv=tabla_serv_export,
@@ -859,45 +911,79 @@ def _cached_generar_pdf_detallado(df_hash, tabla_serv_hash, tabla_rep_hash, tabl
         cols_fijas_serv=cols_fijas_serv,
         cols_fijas_rep=cols_fijas_rep,
         cols_fijas_flu=cols_fijas_flu,
+        kms_excluidos=list(kms_excluidos_tup),
     )
 
-col_btn1, col_btn2, col_btn3 = st.columns(3)
+df_hash = _hash_df(df)
+t_serv_h = _hash_df(tabla_serv_export)
+t_rep_h = _hash_df(tabla_rep_export)
+t_flu_h = _hash_df(tabla_flu_export)
+t_terc_h = _hash_df(tabla_terc_export)
+kms_excluidos_tup = tuple(sorted(kms_excluidos))
 
-# 1. EXCEL
+cols_fijas_serv = 2 if ocultar_codigos else 3
+cols_fijas_rep = 8
+if ocultar_codigos:
+    cols_fijas_rep -= 1
+if ocultar_detalle_rep:
+    cols_fijas_rep -= 4
+cols_fijas_flu = cols_fijas_rep
+
+export_state_sig = (
+    df_hash, t_serv_h, t_rep_h, t_flu_h, t_terc_h,
+    modelo_nombre, km_inicio, km_fin, precio_hh, descuento_mo,
+    incluir_terceros, kms_excluidos_tup, ocultar_codigos, ocultar_detalle_rep,
+    unificar_excel
+)
+if st.session_state.get("last_export_sig") != export_state_sig:
+    for _k in ("excel_bytes", "excel_una_hoja_bytes", "pdf_resumido", "pdf_detallado"):
+        st.session_state.pop(_k, None)
+    st.session_state["last_export_sig"] = export_state_sig
+
+col_btn1, col_btn2, col_btn3, col_btn4 = st.columns(4)
+
+# 1. EXCEL POR HOJAS
 with col_btn1:
-    if st.button("📥 Generar Preciario en Excel", key="gen_excel"):
+    if st.button("📥 Excel (Por Hojas)", key="gen_excel"):
         with st.spinner("Generando Excel con Repuestos y Fluidos separados..."):
-            df_hash = _hash_df(df)
-            t_serv_h = _hash_df(tabla_serv_export)
-            t_rep_h = _hash_df(tabla_rep_export)
-            t_flu_h = _hash_df(tabla_flu_export)
-            t_terc_h = _hash_df(tabla_terc_export)
             st.session_state.excel_bytes = _cached_generar_excel(
                 df_hash, t_serv_h, t_rep_h, t_flu_h, t_terc_h,
                 modelo_nombre, km_inicio, km_fin, precio_hh, descuento_mo,
-                incluir_terceros
+                incluir_terceros, kms_excluidos_tup
             )
     if "excel_bytes" in st.session_state and st.session_state.excel_bytes:
         st.download_button(
-            label="⬇️ Descargar Archivo Excel",
+            label="⬇️ Descargar Excel (Hojas)",
             data=st.session_state.excel_bytes.getvalue(),
             file_name=f"Preciario_{modelo_info['familia']}_{modelo_info['codigo_modelo']}.xlsx",
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         )
 
-# 2. PDF RESUMIDO
+# 2. EXCEL DETALLADO EN 1 HOJA (EDITABLE)
 with col_btn2:
+    if st.button("📊 Excel Detallado (1 Hoja Editable)", key="gen_excel_1h"):
+        with st.spinner("Generando Excel detallado en una sola hoja con fórmulas editables..."):
+            st.session_state.excel_una_hoja_bytes = _cached_generar_excel_una_hoja(
+                df_hash, t_serv_h, t_rep_h, t_flu_h, t_terc_h,
+                modelo_nombre, km_inicio, km_fin, precio_hh, descuento_mo,
+                incluir_terceros, kms_excluidos_tup, unificar_excel
+            )
+    if "excel_una_hoja_bytes" in st.session_state and st.session_state.excel_una_hoja_bytes:
+        st.download_button(
+            label="⬇️ Descargar Excel (1 Hoja)",
+            data=st.session_state.excel_una_hoja_bytes.getvalue(),
+            file_name=f"Detallado_Editable_{modelo_info['familia']}_{modelo_info['codigo_modelo']}.xlsx",
+            mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        )
+
+# 3. PDF RESUMIDO
+with col_btn3:
     if st.button("📄 Generar PDF Resumido", key="gen_pdf_resum"):
         with st.spinner("Generando PDF resumido..."):
-            df_hash = _hash_df(df)
-            t_serv_h = _hash_df(tabla_serv_export)
-            t_rep_h = _hash_df(tabla_rep_export)
-            t_flu_h = _hash_df(tabla_flu_export)
-            t_terc_h = _hash_df(tabla_terc_export)
             st.session_state.pdf_resumido = _cached_generar_pdf_resumido(
                 df_hash, t_serv_h, t_rep_h, t_flu_h, t_terc_h,
                 modelo_nombre, km_inicio, km_fin, precio_hh, descuento_mo,
-                incluir_terceros
+                incluir_terceros, kms_excluidos_tup
             )
     if "pdf_resumido" in st.session_state and st.session_state.pdf_resumido:
         st.download_button(
@@ -907,27 +993,15 @@ with col_btn2:
             mime="application/pdf"
         )
 
-# 3. PDF DETALLADO
-cols_fijas_serv = 2 if ocultar_codigos else 3
-cols_fijas_rep = 8
-if ocultar_codigos:
-    cols_fijas_rep -= 1
-if ocultar_detalle_rep:
-    cols_fijas_rep -= 4
-cols_fijas_flu = cols_fijas_rep
-
-with col_btn3:
+# 4. PDF DETALLADO
+with col_btn4:
     if st.button("📋 Generar PDF Detallado", key="gen_pdf_det"):
         with st.spinner("Generando PDF detallado con Repuestos y Fluidos..."):
-            df_hash = _hash_df(df)
-            t_serv_h = _hash_df(tabla_serv_export)
-            t_rep_h = _hash_df(tabla_rep_export)
-            t_flu_h = _hash_df(tabla_flu_export)
-            t_terc_h = _hash_df(tabla_terc_export)
             st.session_state.pdf_detallado = _cached_generar_pdf_detallado(
                 df_hash, t_serv_h, t_rep_h, t_flu_h, t_terc_h,
                 modelo_nombre, km_inicio, km_fin, precio_hh, descuento_mo,
-                incluir_terceros, cols_fijas_serv, cols_fijas_rep, cols_fijas_flu
+                incluir_terceros, cols_fijas_serv, cols_fijas_rep, cols_fijas_flu,
+                kms_excluidos_tup
             )
     if "pdf_detallado" in st.session_state and st.session_state.pdf_detallado:
         st.download_button(

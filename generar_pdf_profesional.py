@@ -106,8 +106,17 @@ def _cabecera(story, modelo_nombre, km_inicio, km_fin, tipo, estilos, ancho):
     story.append(HRFlowable(width="100%", thickness=4, color=ROJO_ACC, spaceAfter=10))
     
 # ─── Bloque de parámetros ─────────────────────────────────────────────
+def _fmt_km_lbl(k):
+    try:
+        val = int(k)
+        return "1K" if val == 1000 else f"{val // 1000}K"
+    except (ValueError, TypeError):
+        return str(k)
+
+
 def _bloque_parametros(story, modelo_nombre, km_inicio, km_fin,
-                        precio_hh, descuento_mo, descuento_extra, estilos, ancho):
+                        precio_hh, descuento_mo, descuento_extra, estilos, ancho,
+                        kms_excluidos=None):
     params = [
         ("Modelo",             modelo_nombre),
         ("Precio Hora Hombre", f"S/ {precio_hh:,.2f}"),
@@ -116,6 +125,9 @@ def _bloque_parametros(story, modelo_nombre, km_inicio, km_fin,
         # ("Descuento MO",       f"{descuento_mo}%"),
         # ("Descuento Rep.",     f"{descuento_extra}%"),
     ]
+    if kms_excluidos:
+        excl_str = ", ".join(_fmt_km_lbl(k) for k in sorted(kms_excluidos))
+        params.append(("Mantenimientos excluidos", excl_str))
     mid  = (len(params) + 1) // 2
     col1 = params[:mid]
     col2 = params[mid:]
@@ -371,7 +383,7 @@ def _tabla_por_grupos(story, df, col_widths_fijas=None, cols_fijas=None,
 # ─── PDF RESUMIDO (vertical) ──────────────────────────────────────────
 def generar_pdf_resumido(df, modelo_nombre, km_inicio, km_fin,
                           precio_hh, descuento_mo, descuento_extra,
-                          incluir_terceros):
+                          incluir_terceros, kms_excluidos=None):
     buffer  = BytesIO()
     ancho   = PAGE_W - 2 * MARGIN
     doc = SimpleDocTemplate(
@@ -384,7 +396,8 @@ def generar_pdf_resumido(df, modelo_nombre, km_inicio, km_fin,
 
     _cabecera(story, modelo_nombre, km_inicio, km_fin, "Resumen Ejecutivo", estilos, ancho)
     _bloque_parametros(story, modelo_nombre, km_inicio, km_fin,
-                       precio_hh, descuento_mo, descuento_extra, estilos, ancho)
+                       precio_hh, descuento_mo, descuento_extra, estilos, ancho,
+                       kms_excluidos=kms_excluidos)
 
     _titulo_seccion(story, "Resumen de Costos por Sección", estilos, ancho)
 
@@ -469,7 +482,8 @@ def generar_pdf_detallado(df, tabla_serv, tabla_completa,
                            precio_hh, descuento_mo, descuento_extra=0,
                            incluir_terceros=True, tabla_terc=None,
                            tabla_fluidos=None,
-                           cols_fijas_serv=3, cols_fijas_rep=7, cols_fijas_flu=7):
+                           cols_fijas_serv=3, cols_fijas_rep=7, cols_fijas_flu=7,
+                           kms_excluidos=None):
     buffer = BytesIO()
     ancho  = ANCHO_A3
     doc = SimpleDocTemplate(
@@ -482,7 +496,8 @@ def generar_pdf_detallado(df, tabla_serv, tabla_completa,
 
     _cabecera(story, modelo_nombre, km_inicio, km_fin, "Reporte Detallado", estilos, ancho)
     _bloque_parametros(story, modelo_nombre, km_inicio, km_fin,
-                       precio_hh, descuento_mo, descuento_extra, estilos, ancho)
+                       precio_hh, descuento_mo, descuento_extra, estilos, ancho,
+                       kms_excluidos=kms_excluidos)
 
     # ── 1. Mano de Obra ───────────────────────────────────────────────
     _titulo_seccion(story, "1. Mano de Obra — Horas Estándar por KM", estilos, ancho)
