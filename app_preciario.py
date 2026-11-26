@@ -452,7 +452,7 @@ st.subheader("📊 Preciario de Mantenimiento (Resumen General)")
 
 fila_total_idx = df_display.index[-1]
 def bold_df(row):
-    return ["font-weight: bold; background-color: #F0F4F8"] * len(row) if row.name == fila_total_idx else [""] * len(row)
+    return ["font-weight: bold; background-color: #1B3A6B; color: #FFFFFF"] * len(row) if row.name == fila_total_idx else [""] * len(row)
 
 fmt_cols_display = {
     "Servicios": lambda x: f"{x:,.2f}" if isinstance(x, (int, float)) else x,
