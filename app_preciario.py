@@ -129,7 +129,19 @@ st.info(f"📋 **{modelo_nombre}** | Versión: `{modelo_info['version']}` | Inte
 # ==============================================================================
 
 def inicializar_items_modelo():
-    """Inicializa la lista de repuestos y fluidos sincronizándolos con el catálogo MAD."""
+    """Inicializa terceros, repuestos y fluidos sincronizándolos con el catálogo BD/MAD."""
+    items_terc = []
+    for idx, t in enumerate(detalle.get("terceros_items", []), 1):
+        cod = str(t.get("codigo", f"TERC-{idx:02d}")).strip().upper()
+        items_terc.append({
+            "id": f"TERC_{idx}_{cod}",
+            "tipo": "TERCERO",
+            "codigo": cod,
+            "descripcion": t["descripcion"],
+            "kms": dict(t.get("kms", {})),
+            "origen": "BD",
+        })
+
     items_rep = []
     for idx, r in enumerate(detalle.get("repuestos_items", []), 1):
         cod = str(r["codigo"]).strip().upper()
@@ -186,12 +198,13 @@ def inicializar_items_modelo():
             "origen": origen
         })
 
+    st.session_state.items_terceros = items_terc
     st.session_state.items_repuestos = items_rep
     st.session_state.items_fluidos = items_flu
     st.session_state.current_model_key = modelo_info["label"]
 
 # Inicializar o actualizar si cambia el modelo
-if st.session_state.get("current_model_key") != modelo_info["label"]:
+if st.session_state.get("current_model_key") != modelo_info["label"] or "items_terceros" not in st.session_state:
     inicializar_items_modelo()
 
 # ==============================================================================
@@ -373,7 +386,7 @@ tabla_fluidos, km_totales_flu = construir_tabla_materiales(st.session_state.item
 
 resultado = []
 serv_horas = detalle["serv_horas_mo"]
-terceros_items = detalle["terceros_items"]
+terceros_items = st.session_state.items_terceros
 
 for km in kms:
     if km == 1000:
@@ -509,32 +522,207 @@ precio_mo_total = df["Servicios"].sum()
 st.caption(f"⏱️ **Tiempo total:** {tiempo_total:.2f} horas | **Tarifa:** S/ {precio_hh:,.2f}/h | **Total Mano de Obra:** S/ {precio_mo_total:,.2f}")
 
 # ==============================================================================
+# HELPER COMPARTIDO: AGREGAR / RETIRAR ÍTEMS (MAD O PERSONALIZADO)
+# ==============================================================================
+
+def render_acciones_items(
+    items_list,
+    suffix,
+    nombre_singular,
+    nombre_plural,
+    tipo_item,
+    placeholder_mad,
+    placeholder_cod,
+    placeholder_desc,
+    es_tercero=False,
+):
+    """Renderiza los paneles para agregar (MAD/Custom) y retirar ítems de una sección."""
+    col_a, col_b = st.columns(2)
+
+    with col_a:
+        with st.expander(f"➕ Agregar {nombre_singular} (desde MAD o Personalizado)", expanded=False):
+            modo = st.radio(
+                f"Origen del nuevo {nombre_singular.lower()}:",
+                ["Buscar en Catálogo MAD", "Código Personalizado"],
+                key=f"modo_add_{suffix}"
+            )
+
+            if modo == "Buscar en Catálogo MAD":
+                q = st.text_input(
+                    f"Buscar {nombre_singular.lower()} en MAD (código o nombre):",
+                    placeholder=placeholder_mad,
+                    key=f"txt_search_mad_{suffix}"
+                )
+                res_mad = pmad.buscar_materiales_mad(df_mad, q, limit=20) if (mad_disponible and q) else []
+
+                if res_mad:
+                    dic_mad = {r["label"]: r for r in res_mad}
+                    sel_mad = st.selectbox("Materiales encontrados en MAD:", list(dic_mad.keys()), key=f"sel_box_mad_{suffix}")
+                    mat_sel = dic_mad[sel_mad]
+
+                    c_cod = mat_sel["codigo"]
+                    c_desc = mat_sel["descripcion"]
+                    c_cant = st.number_input("Cantidad:", value=1.0, min_value=0.1, step=1.0, key=f"cant_mad_{suffix}")
+                    c_vv = st.number_input("V.V.Unit. (VVP de MAD):", value=float(mat_sel["vv_unit"]), step=1.0, key=f"vv_mad_{suffix}")
+                    c_dsc = st.number_input("Dscto. % (DCTO de MAD):", value=float(mat_sel["dscto"]), min_value=0.0, max_value=100.0, step=1.0, key=f"dsc_mad_{suffix}")
+                    es_valido = True
+                else:
+                    if q and len(q.strip()) >= 2:
+                        st.info(f"No se encontraron {nombre_plural.lower()} con esa búsqueda.")
+                    es_valido = False
+            else:
+                c_cod = st.text_input(f"Código del {nombre_singular.lower()}:", placeholder=placeholder_cod, key=f"cust_cod_{suffix}").strip().upper()
+                c_desc = st.text_input(f"Descripción del {nombre_singular.lower()}:", placeholder=placeholder_desc, key=f"cust_desc_{suffix}").strip()
+                col_c1, col_c2, col_c3 = st.columns(3)
+                c_cant = col_c1.number_input("Cantidad:", value=1.0, min_value=0.1, step=1.0, key=f"cust_cant_{suffix}")
+                c_vv = col_c2.number_input("V.V.Unit. (S/):", value=0.0, min_value=0.0, step=1.0, key=f"cust_vv_{suffix}")
+                c_dsc = col_c3.number_input("Dscto. %:", value=0.0, min_value=0.0, max_value=100.0, step=1.0, key=f"cust_dsc_{suffix}")
+                es_valido = bool(c_cod and c_desc)
+
+            if es_valido:
+                if es_tercero:
+                    monto_calc = round(float(c_cant) * float(c_vv) * (1 - float(c_dsc) / 100), 2)
+                    st.caption(f"💵 **Monto neto por mantenimiento seleccionado:** `S/ {monto_calc:,.2f}`")
+
+                km_mode = st.radio(
+                    f"Aplicar este {nombre_singular.lower()} a:",
+                    ["Todos los KMs de la cotización", "KMs específicos"],
+                    key=f"km_mode_{suffix}"
+                )
+                if km_mode == "KMs específicos":
+                    ms_key = f"kms_elegidos_{suffix}"
+                    if ms_key in st.session_state:
+                        st.session_state[ms_key] = [k for k in st.session_state[ms_key] if k in kms]
+                    kms_elegidos = st.multiselect("Seleccionar KMs:", kms, default=kms, format_func=fmt_km, key=ms_key)
+                else:
+                    kms_elegidos = kms
+
+                if st.button(f"➕ Confirmar y Agregar {nombre_singular}", key=f"btn_confirm_add_{suffix}"):
+                    origen_val = "MAD" if modo == "Buscar en Catálogo MAD" else "CUSTOM"
+                    if es_tercero:
+                        monto_neto = round(float(c_cant) * float(c_vv) * (1 - float(c_dsc) / 100), 2)
+                        items_list.append({
+                            "id": f"{tipo_item}_NEW_{len(items_list)+1}_{c_cod}",
+                            "tipo": tipo_item,
+                            "codigo": c_cod,
+                            "descripcion": c_desc,
+                            "kms": {k: monto_neto for k in kms_elegidos},
+                            "origen": origen_val,
+                        })
+                    else:
+                        items_list.append({
+                            "id": f"{tipo_item}_NEW_{len(items_list)+1}_{c_cod}",
+                            "tipo": tipo_item,
+                            "codigo": c_cod,
+                            "descripcion": c_desc,
+                            "cantidad": float(c_cant),
+                            "vv_unit": float(c_vv),
+                            "dscto": float(c_dsc),
+                            "km_cantidades": {k: c_cant for k in kms_elegidos},
+                            "origen": origen_val,
+                        })
+                    st.success(f"✅ Se agregó `{c_cod}` a {nombre_plural.lower()}.")
+                    st.rerun()
+
+    with col_b:
+        with st.expander(f"🗑️ Retirar {nombre_singular} de esta cotización", expanded=False):
+            if items_list:
+                del_opts = {f"#{idx} | {it['codigo']} — {it['descripcion']}": idx - 1 for idx, it in enumerate(items_list, 1)}
+                item_del = st.selectbox(f"Seleccionar {nombre_singular.lower()} a retirar:", list(del_opts.keys()), key=f"sel_del_{suffix}_box")
+                if st.button(f"🗑️ Retirar {nombre_singular} Seleccionado", key=f"btn_do_del_{suffix}"):
+                    idx_del = del_opts[item_del]
+                    borrado = items_list.pop(idx_del)
+                    st.success(f"Se retiró `{borrado['codigo']}`.")
+                    st.rerun()
+            else:
+                st.info(f"No hay {nombre_plural.lower()} en la cotización.")
+
+
+# ==============================================================================
 # 3. TABLA SERVICIOS TERCEROS
 # ==============================================================================
 
 tabla_terc = None
-if incluir_terceros and terceros_items:
+if incluir_terceros:
     st.markdown("---")
-    st.subheader("🚙 Detalle de Servicios de Terceros")
-    terc_rows = []
-    for idx, t_item in enumerate(terceros_items, 1):
-        t_row = {
-            "Item": idx,
-            "Código": t_item["codigo"],
-            "Descripción": t_item["descripcion"]
-        }
-        for km in kms:
-            v = t_item["kms"].get(km, 0.0)
-            t_row[fmt_km(km)] = v if v > 0 else ""
-        terc_rows.append(t_row)
+    st.subheader("🚙 Detalle de Servicios y Productos de Terceros")
 
-    tabla_terc = pd.DataFrame(terc_rows)
-    totales_terc = [
-        pd.to_numeric(tabla_terc[fmt_km(k)], errors="coerce").sum().round(2)
-        for k in kms
-    ]
-    tabla_terc.loc[len(tabla_terc)] = ["", "", "TOTAL"] + totales_terc
-    st.dataframe(tabla_terc, column_config=col_config_simple, use_container_width=True)
+    if terceros_items:
+        st.caption("💡 *Puedes editar directamente el monto (S/) de cada KM o agregar/retirar servicios o productos desde el catálogo MAD o personalizados.*")
+        terc_rows = []
+        terc_edit_rows = []
+        for idx, t_item in enumerate(terceros_items, 1):
+            t_row = {
+                "Item": idx,
+                "Código": t_item["codigo"],
+                "Descripción": t_item["descripcion"]
+            }
+            t_edit_row = dict(t_row)
+            for km in kms:
+                v = float(t_item["kms"].get(km, 0.0) or 0.0)
+                t_row[fmt_km(km)] = v if v > 0 else ""
+                t_edit_row[fmt_km(km)] = v if v > 0 else None
+            terc_rows.append(t_row)
+            terc_edit_rows.append(t_edit_row)
+
+        tabla_terc = pd.DataFrame(terc_rows)
+        totales_terc = [
+            pd.to_numeric(tabla_terc[fmt_km(k)], errors="coerce").sum().round(2)
+            for k in kms
+        ]
+        tabla_terc.loc[len(tabla_terc)] = ["", "", "TOTAL"] + totales_terc
+
+        df_terc_edit_in = pd.DataFrame(terc_edit_rows)
+        col_config_terc = {
+            "Item": st.column_config.NumberColumn("Item", width="small", format="%d"),
+            "Código": st.column_config.TextColumn("Código", width="small"),
+            "Descripción": st.column_config.TextColumn("Descripción", width="large"),
+        }
+        for k in kms:
+            col_config_terc[fmt_km(k)] = st.column_config.NumberColumn(fmt_km(k), width="small", min_value=0.0, format="%.2f")
+
+        edited_terc_df = st.data_editor(
+            df_terc_edit_in,
+            key="data_editor_terceros",
+            disabled=["Item", "Código", "Descripción"],
+            column_config=col_config_terc,
+            hide_index=True,
+            use_container_width=True
+        )
+
+        cambio_terc = False
+        for idx, it in enumerate(st.session_state.items_terceros):
+            if idx < len(edited_terc_df):
+                for km in kms:
+                    km_lbl = fmt_km(km)
+                    raw_val = edited_terc_df.iloc[idx][km_lbl]
+                    n_val = 0.0 if pd.isna(raw_val) else float(raw_val)
+                    old_val = float(it["kms"].get(km, 0.0) or 0.0)
+                    if abs(old_val - n_val) > 0.001:
+                        it["kms"][km] = n_val
+                        cambio_terc = True
+
+        if cambio_terc:
+            st.rerun()
+
+        st.markdown(
+            f"**Total Servicios Terceros en el rango:** `S/ {df['Servicios terceros'].sum():,.2f}` | "
+            f"**Total ítems:** `{len(st.session_state.items_terceros)}`"
+        )
+    else:
+        st.info("No hay servicios o productos de terceros en esta cotización. Puedes agregar uno usando el panel inferior.")
+
+    render_acciones_items(
+        items_list=st.session_state.items_terceros,
+        suffix="terc",
+        nombre_singular="Servicio / Producto Tercero",
+        nombre_plural="Servicios / Productos de Terceros",
+        tipo_item="TERCERO",
+        placeholder_mad="Ej: 90915, aditivo, lavado, kit...",
+        placeholder_cod="Ej: CUST-TERC-01",
+        placeholder_desc="Ej: Alineamiento y balanceo / Accesorio externo",
+        es_tercero=True,
+    )
 
 # ==============================================================================
 # 4. TABLA DETALLE DE REPUESTOS (CUADRO SEPARADO)
@@ -601,75 +789,17 @@ st.markdown(
 )
 
 # Acciones de Agregar / Retirar Repuesto
-col_ar1, col_ar2 = st.columns(2)
-
-with col_ar1:
-    with st.expander("➕ Agregar Repuesto (desde MAD o Personalizado)", expanded=False):
-        modo_rep = st.radio("Origen del nuevo repuesto:", ["Buscar en Catálogo MAD", "Código Personalizado"], key="modo_add_rep")
-
-        if modo_rep == "Buscar en Catálogo MAD":
-            q_rep = st.text_input("Buscar material en MAD (código o nombre):", placeholder="Ej: 90915, pastilla, filtro...", key="txt_search_mad_rep")
-            res_mad_rep = pmad.buscar_materiales_mad(df_mad, q_rep, limit=20) if (mad_disponible and q_rep) else []
-
-            if res_mad_rep:
-                dic_mad_rep = {r["label"]: r for r in res_mad_rep}
-                sel_mad_r = st.selectbox("Materiales encontrados:", list(dic_mad_rep.keys()), key="sel_box_mad_rep")
-                mat_sel_r = dic_mad_rep[sel_mad_r]
-
-                c_rep_cod = mat_sel_r["codigo"]
-                c_rep_desc = mat_sel_r["descripcion"]
-                c_rep_cant = st.number_input("Cantidad:", value=1.0, min_value=0.1, step=1.0, key="cant_mad_rep")
-                c_rep_vv = st.number_input("V.V.Unit. (VVP de MAD):", value=float(mat_sel_r["vv_unit"]), step=1.0, key="vv_mad_rep")
-                c_rep_dsc = st.number_input("Dscto. % (DCTO de MAD):", value=float(mat_sel_r["dscto"]), min_value=0.0, max_value=100.0, step=1.0, key="dsc_mad_rep")
-                es_valido_rep = True
-            else:
-                if q_rep and len(q_rep.strip()) >= 2:
-                    st.info("No se encontraron repuestos con esa búsqueda.")
-                es_valido_rep = False
-        else:
-            c_rep_cod = st.text_input("Código del repuesto:", placeholder="Ej: CUST-REP-01", key="cust_cod_r").strip().upper()
-            c_rep_desc = st.text_input("Descripción del repuesto:", placeholder="Ej: Protector de cárter / Accesorio", key="cust_desc_r").strip()
-            col_cr1, col_cr2, col_cr3 = st.columns(3)
-            c_rep_cant = col_cr1.number_input("Cantidad:", value=1.0, min_value=0.1, step=1.0, key="cust_cant_r")
-            c_rep_vv = col_cr2.number_input("V.V.Unit. (S/):", value=0.0, min_value=0.0, step=1.0, key="cust_vv_r")
-            c_rep_dsc = col_cr3.number_input("Dscto. %:", value=0.0, min_value=0.0, max_value=100.0, step=1.0, key="cust_dsc_r")
-            es_valido_rep = bool(c_rep_cod and c_rep_desc)
-
-        if es_valido_rep:
-            km_mode_r = st.radio("Aplicar este repuesto a:", ["Todos los KMs de la cotización", "KMs específicos"], key="km_mode_r")
-            if km_mode_r == "KMs específicos":
-                kms_elegidos_r = st.multiselect("Seleccionar KMs:", kms, default=kms, key="kms_elegidos_r")
-            else:
-                kms_elegidos_r = kms
-
-            if st.button("➕ Confirmar y Agregar Repuesto", key="btn_confirm_add_rep"):
-                km_cants = {k: c_rep_cant for k in kms_elegidos_r}
-                st.session_state.items_repuestos.append({
-                    "id": f"REP_NEW_{len(st.session_state.items_repuestos)+1}_{c_rep_cod}",
-                    "tipo": "REPUESTO",
-                    "codigo": c_rep_cod,
-                    "descripcion": c_rep_desc,
-                    "cantidad": float(c_rep_cant),
-                    "vv_unit": float(c_rep_vv),
-                    "dscto": float(c_rep_dsc),
-                    "km_cantidades": km_cants,
-                    "origen": "MAD" if modo_rep == "Buscar en Catálogo MAD" else "CUSTOM"
-                })
-                st.success(f"✅ Se agregó el repuesto `{c_rep_cod}` a la cotización.")
-                st.rerun()
-
-with col_ar2:
-    with st.expander("🗑️ Retirar Repuesto de esta cotización", expanded=False):
-        if st.session_state.items_repuestos:
-            del_opts_rep = {f"#{idx} | {it['codigo']} — {it['descripcion']}": idx - 1 for idx, it in enumerate(st.session_state.items_repuestos, 1)}
-            item_del_r = st.selectbox("Seleccionar repuesto a retirar:", list(del_opts_rep.keys()), key="sel_del_rep_box")
-            if st.button("🗑️ Retirar Repuesto Seleccionado", key="btn_do_del_rep"):
-                idx_del = del_opts_rep[item_del_r]
-                borrado = st.session_state.items_repuestos.pop(idx_del)
-                st.success(f"Se retiró el repuesto `{borrado['codigo']}`.")
-                st.rerun()
-        else:
-            st.info("No hay repuestos en la cotización.")
+render_acciones_items(
+    items_list=st.session_state.items_repuestos,
+    suffix="rep",
+    nombre_singular="Repuesto",
+    nombre_plural="Repuestos",
+    tipo_item="REPUESTO",
+    placeholder_mad="Ej: 90915, pastilla, filtro...",
+    placeholder_cod="Ej: CUST-REP-01",
+    placeholder_desc="Ej: Protector de cárter / Accesorio",
+    es_tercero=False,
+)
 
 # ==============================================================================
 # 5. TABLA DETALLE DE FLUIDOS (CUADRO SEPARADO)
@@ -719,81 +849,23 @@ st.markdown(
 )
 
 # Acciones de Agregar / Retirar Fluido
-col_af1, col_af2 = st.columns(2)
-
-with col_af1:
-    with st.expander("➕ Agregar Fluido (desde MAD o Personalizado)", expanded=False):
-        modo_flu = st.radio("Origen del nuevo fluido:", ["Buscar en Catálogo MAD", "Código Personalizado"], key="modo_add_flu")
-
-        if modo_flu == "Buscar en Catálogo MAD":
-            q_flu = st.text_input("Buscar fluido en MAD (código o nombre):", placeholder="Ej: 08880, aceite, refrigerante, freno...", key="txt_search_mad_flu")
-            res_mad_flu = pmad.buscar_materiales_mad(df_mad, q_flu, limit=20) if (mad_disponible and q_flu) else []
-
-            if res_mad_flu:
-                dic_mad_flu = {r["label"]: r for r in res_mad_flu}
-                sel_mad_f = st.selectbox("Fluidos encontrados en MAD:", list(dic_mad_flu.keys()), key="sel_box_mad_flu")
-                mat_sel_f = dic_mad_flu[sel_mad_f]
-
-                c_flu_cod = mat_sel_f["codigo"]
-                c_flu_desc = mat_sel_f["descripcion"]
-                c_flu_cant = st.number_input("Cantidad:", value=1.0, min_value=0.1, step=1.0, key="cant_mad_flu")
-                c_flu_vv = st.number_input("V.V.Unit. (VVP de MAD):", value=float(mat_sel_f["vv_unit"]), step=1.0, key="vv_mad_flu")
-                c_flu_dsc = st.number_input("Dscto. % (DCTO de MAD):", value=float(mat_sel_f["dscto"]), min_value=0.0, max_value=100.0, step=1.0, key="dsc_mad_flu")
-                es_valido_flu = True
-            else:
-                if q_flu and len(q_flu.strip()) >= 2:
-                    st.info("No se encontraron fluidos con esa búsqueda.")
-                es_valido_flu = False
-        else:
-            c_flu_cod = st.text_input("Código del fluido:", placeholder="Ej: CUST-FLU-01", key="cust_cod_f").strip().upper()
-            c_flu_desc = st.text_input("Descripción del fluido:", placeholder="Ej: Refrigerante / Líquido especial", key="cust_desc_f").strip()
-            col_cf1, col_cf2, col_cf3 = st.columns(3)
-            c_flu_cant = col_cf1.number_input("Cantidad:", value=1.0, min_value=0.1, step=1.0, key="cust_cant_f")
-            c_flu_vv = col_cf2.number_input("V.V.Unit. (S/):", value=0.0, min_value=0.0, step=1.0, key="cust_vv_f")
-            c_flu_dsc = col_cf3.number_input("Dscto. %:", value=0.0, min_value=0.0, max_value=100.0, step=1.0, key="cust_dsc_f")
-            es_valido_flu = bool(c_flu_cod and c_flu_desc)
-
-        if es_valido_flu:
-            km_mode_f = st.radio("Aplicar este fluido a:", ["Todos los KMs de la cotización", "KMs específicos"], key="km_mode_f")
-            if km_mode_f == "KMs específicos":
-                kms_elegidos_f = st.multiselect("Seleccionar KMs:", kms, default=kms, key="kms_elegidos_f")
-            else:
-                kms_elegidos_f = kms
-
-            if st.button("➕ Confirmar y Agregar Fluido", key="btn_confirm_add_flu"):
-                km_cants = {k: c_flu_cant for k in kms_elegidos_f}
-                st.session_state.items_fluidos.append({
-                    "id": f"FLU_NEW_{len(st.session_state.items_fluidos)+1}_{c_flu_cod}",
-                    "tipo": "FLUIDO",
-                    "codigo": c_flu_cod,
-                    "descripcion": c_flu_desc,
-                    "cantidad": float(c_flu_cant),
-                    "vv_unit": float(c_flu_vv),
-                    "dscto": float(c_flu_dsc),
-                    "km_cantidades": km_cants,
-                    "origen": "MAD" if modo_flu == "Buscar en Catálogo MAD" else "CUSTOM"
-                })
-                st.success(f"✅ Se agregó el fluido `{c_flu_cod}` a la cotización.")
-                st.rerun()
-
-with col_af2:
-    with st.expander("🗑️ Retirar Fluido de esta cotización", expanded=False):
-        if st.session_state.items_fluidos:
-            del_opts_flu = {f"#{idx} | {it['codigo']} — {it['descripcion']}": idx - 1 for idx, it in enumerate(st.session_state.items_fluidos, 1)}
-            item_del_f = st.selectbox("Seleccionar fluido a retirar:", list(del_opts_flu.keys()), key="sel_del_flu_box")
-            if st.button("🗑️ Retirar Fluido Seleccionado", key="btn_do_del_flu"):
-                idx_del = del_opts_flu[item_del_f]
-                borrado = st.session_state.items_fluidos.pop(idx_del)
-                st.success(f"Se retiró el fluido `{borrado['codigo']}`.")
-                st.rerun()
-        else:
-            st.info("No hay fluidos en la cotización.")
+render_acciones_items(
+    items_list=st.session_state.items_fluidos,
+    suffix="flu",
+    nombre_singular="Fluido",
+    nombre_plural="Fluidos",
+    tipo_item="FLUIDO",
+    placeholder_mad="Ej: 08880, aceite, refrigerante, freno...",
+    placeholder_cod="Ej: CUST-FLU-01",
+    placeholder_desc="Ej: Refrigerante / Líquido especial",
+    es_tercero=False,
+)
 
 # Botón general para restaurar catálogo original
 st.markdown("---")
-if st.button("🔄 Restaurar Repuestos y Fluidos originales del modelo (BD/MAD)", key="btn_reset_full_catalog"):
+if st.button("🔄 Restaurar Terceros, Repuestos y Fluidos originales del modelo (BD/MAD)", key="btn_reset_full_catalog"):
     inicializar_items_modelo()
-    st.success("Lista de repuestos y fluidos restaurada al estado original de la base de datos y MAD.")
+    st.success("Lista de terceros, repuestos y fluidos restaurada al estado original de la base de datos y MAD.")
     st.rerun()
 
 # ==============================================================================
