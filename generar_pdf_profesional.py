@@ -11,6 +11,7 @@ from reportlab.platypus import (
 from reportlab.lib.enums import TA_LEFT, TA_CENTER, TA_RIGHT
 from datetime import date
 import os
+import sys
 import pandas as pd
 
 # ─── Paleta ───────────────────────────────────────────────────────────
@@ -64,7 +65,8 @@ def _estilos():
 
 # ─── Cabecera ─────────────────────────────────────────────────────────
 def _cabecera(story, modelo_nombre, km_inicio, km_fin, tipo, estilos, ancho):
-    LOGO_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "logo_M.png")
+    base_dir = sys._MEIPASS if getattr(sys, "frozen", False) else os.path.dirname(os.path.abspath(__file__))
+    LOGO_PATH = os.path.join(base_dir, "logo_M.png")
 
     try:
         logo = Image(LOGO_PATH, width=2*cm, height=1.2*cm)
@@ -116,15 +118,16 @@ def _fmt_km_lbl(k):
 
 def _bloque_parametros(story, modelo_nombre, km_inicio, km_fin,
                         precio_hh, descuento_mo, descuento_extra, estilos, ancho,
-                        kms_excluidos=None):
+                        kms_excluidos=None, marca_sin_precio=None):
     params = [
         ("Modelo",             modelo_nombre),
-        ("Precio Hora Hombre", f"S/ {precio_hh:,.2f}"),
+    ]
+    if not marca_sin_precio:
+        params.append(("Precio Hora Hombre", f"S/ {precio_hh:,.2f}"))
+    params.extend([
         ("KM inicial",         f"{km_inicio:,} km"),
         ("KM final",           f"{km_fin:,} km"),
-        # ("Descuento MO",       f"{descuento_mo}%"),
-        # ("Descuento Rep.",     f"{descuento_extra}%"),
-    ]
+    ])
     if kms_excluidos:
         excl_str = ", ".join(_fmt_km_lbl(k) for k in sorted(kms_excluidos))
         params.append(("Mantenimientos excluidos", excl_str))
@@ -177,10 +180,10 @@ def _tabla_df(story, df, col_widths, fmt_cols=None, font_size=8):
     def _fmt(val, col_name):
         if pd.isna(val) or val == "":
             return ""
-        if str(val) == "INCL.":          # ← agregar
-            return "INCL."
-        
         val_str = str(val).strip()
+        if val_str in ("INCL.", "X", "*"):
+            return val_str
+        
         if val_str.startswith("0") or any(c.isalpha() for c in val_str):
             return val_str
         
@@ -220,6 +223,10 @@ def _tabla_df(story, df, col_widths, fmt_cols=None, font_size=8):
             elif txt == "INCL.":
                 st = ParagraphStyle("incl", fontName="Helvetica-Oblique",
                                     fontSize=font_size, textColor=AZUL_MEDIO,
+                                    alignment=TA_CENTER, leading=font_size + 2)
+            elif txt in ("X", "*"):
+                st = ParagraphStyle("mark", fontName="Helvetica-Bold",
+                                    fontSize=font_size + 0.5, textColor=AZUL_OSCURO,
                                     alignment=TA_CENTER, leading=font_size + 2)
             else:
                 col_name_str = str(col_name).strip()
@@ -315,15 +322,24 @@ def _calcular_anchos_fijas(cols_fijas):
     es_materiales = any(k in cols_lower for k in ["v.venta final", "v.v.unit.", "cant.", "dscto."])
 
     if es_materiales:
-        # Base amplia para descripción de repuestos o fluidos
+        # Base amplia para descripción de repuestos o fluidos, aprovechando columnas ocultas
         w_desc = 8.3 * cm
         if "código" not in cols_lower and "codigo" not in cols_lower:
             w_desc += 2.3 * cm
         if "cant." not in cols_lower and "cant" not in cols_lower:
-            w_desc += 4.0 * cm
+            w_desc += 0.9 * cm
+        if "v.v.unit." not in cols_lower:
+            w_desc += 1.0 * cm
+        if "v.venta" not in cols_lower:
+            w_desc += 1.0 * cm
+        if "dscto." not in cols_lower and "dscto" not in cols_lower:
+            w_desc += 0.6 * cm
+        if "v.venta final" not in cols_lower:
+            w_desc += 1.0 * cm
+        w_desc = min(w_desc, 13.5 * cm)
     else:
-        # Mano de Obra o Terceros (pocas columnas fijas: Item, Código, Descripción)
-        w_desc = 9.0 * cm
+        # Mano de Obra, Terceros o Materiales sin columnas de detalle/precio
+        w_desc = 10.5 * cm
         if "código" not in cols_lower and "codigo" not in cols_lower:
             w_desc += 2.3 * cm
 
@@ -338,6 +354,41 @@ def _calcular_anchos_fijas(cols_fijas):
             anchos.append(1.5 * cm)
 
     return anchos
+
+
+def _enmascarar_tabla_pdf(df_in, cols_km, marca, es_material=False):
+    """Oculta columnas de precios, filas de totales y reemplaza valores por KM con la marca (X o *)."""
+    t = df_in.copy()
+    mask_total = t.apply(
+        lambda r: any(str(v).strip().upper() in ("TOTAL", "TOTAL S/") for v in r.values),
+        axis=1
+    )
+    t = t[~mask_total].reset_index(drop=True)
+
+    cols_precio = [c for c in ["V.V.Unit.", "V.Venta", "Dscto.", "V.Venta Final"] if c in t.columns]
+    if cols_precio:
+        t = t.drop(columns=cols_precio)
+
+    for c in cols_km:
+        if c not in t.columns:
+            continue
+        nuevos = []
+        for val in t[c]:
+            if pd.isna(val) or str(val).strip() == "":
+                nuevos.append("")
+            elif str(val).strip() == "INCL.":
+                nuevos.append("INCL.")
+            elif es_material:
+                nuevos.append(marca)
+            else:
+                try:
+                    num = float(str(val).replace(",", ""))
+                    nuevos.append(marca if num > 0 else "")
+                except (ValueError, TypeError):
+                    nuevos.append(marca)
+        t[c] = nuevos
+
+    return t
 
 
 # ─── Tabla por grupos de KMs (sin duplicados y con anchos proporcionales) ─
@@ -383,7 +434,8 @@ def _tabla_por_grupos(story, df, col_widths_fijas=None, cols_fijas=None,
 # ─── PDF RESUMIDO (vertical) ──────────────────────────────────────────
 def generar_pdf_resumido(df, modelo_nombre, km_inicio, km_fin,
                           precio_hh, descuento_mo, descuento_extra,
-                          incluir_terceros, kms_excluidos=None):
+                          incluir_terceros, kms_excluidos=None,
+                          marca_sin_precio=None):
     buffer  = BytesIO()
     ancho   = PAGE_W - 2 * MARGIN
     doc = SimpleDocTemplate(
@@ -397,9 +449,7 @@ def generar_pdf_resumido(df, modelo_nombre, km_inicio, km_fin,
     _cabecera(story, modelo_nombre, km_inicio, km_fin, "Resumen Ejecutivo", estilos, ancho)
     _bloque_parametros(story, modelo_nombre, km_inicio, km_fin,
                        precio_hh, descuento_mo, descuento_extra, estilos, ancho,
-                       kms_excluidos=kms_excluidos)
-
-    _titulo_seccion(story, "Resumen de Costos por Sección", estilos, ancho)
+                       kms_excluidos=kms_excluidos, marca_sin_precio=marca_sin_precio)
 
     total_mo   = df["Servicios"].sum() if "Servicios" in df.columns else 0.0
     total_terc = df["Servicios terceros"].sum() if ("Servicios terceros" in df.columns and incluir_terceros) else 0.0
@@ -412,64 +462,123 @@ def generar_pdf_resumido(df, modelo_nombre, km_inicio, km_fin,
         secciones.append(("Fluidos", total_flu))
     if incluir_terceros and total_terc > 0:
         secciones.insert(1, ("Servicios de Terceros", total_terc))
-    secciones.append(("TOTAL GENERAL", total_gral))
 
-    res_data = [[
-        Paragraph("Sección", ParagraphStyle("h", fontName="Helvetica-Bold",
-                  fontSize=9, textColor=BLANCO, alignment=TA_LEFT)),
-        Paragraph("Monto Total (S/)", ParagraphStyle("h", fontName="Helvetica-Bold",
-                  fontSize=9, textColor=BLANCO, alignment=TA_RIGHT)),
-    ]]
-    for i, (sec, monto) in enumerate(secciones):
-        is_t = sec == "TOTAL GENERAL"
-        s_s  = ParagraphStyle("s", fontName="Helvetica-Bold" if is_t else "Helvetica",
-                              fontSize=9, textColor=BLANCO if is_t else NEGRO, alignment=TA_LEFT)
-        s_m  = ParagraphStyle("m", fontName="Helvetica-Bold" if is_t else "Helvetica",
-                              fontSize=9, textColor=BLANCO if is_t else NEGRO, alignment=TA_RIGHT)
-        res_data.append([Paragraph(sec, s_s), Paragraph(f"S/ {monto:,.2f}", s_m)])
+    if marca_sin_precio:
+        _titulo_seccion(story, "Resumen de Secciones Incluidas", estilos, ancho)
+        res_data = [[
+            Paragraph("Sección", ParagraphStyle("h", fontName="Helvetica-Bold",
+                      fontSize=9, textColor=BLANCO, alignment=TA_LEFT)),
+            Paragraph("Aplica", ParagraphStyle("h", fontName="Helvetica-Bold",
+                      fontSize=9, textColor=BLANCO, alignment=TA_CENTER)),
+        ]]
+        for sec, monto in secciones:
+            s_s = ParagraphStyle("s", fontName="Helvetica", fontSize=9, textColor=NEGRO, alignment=TA_LEFT)
+            s_m = ParagraphStyle("m", fontName="Helvetica-Bold", fontSize=9, textColor=AZUL_OSCURO, alignment=TA_CENTER)
+            marca = marca_sin_precio if monto > 0 else ""
+            res_data.append([Paragraph(sec, s_s), Paragraph(marca, s_m)])
 
-    res_cmds = [
-        ("BACKGROUND",    (0, 0), (-1, 0), AZUL_OSCURO),
-        ("BACKGROUND",    (0, len(secciones)), (-1, len(secciones)), ROJO_ACC),
-        ("TOPPADDING",    (0, 0), (-1, -1), 6),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-        ("LEFTPADDING",   (0, 0), (-1, -1), 10),
-        ("RIGHTPADDING",  (0, 0), (-1, -1), 10),
-        ("GRID",          (0, 0), (-1, -1), 0.3, colors.HexColor("#BFCDE0")),
-        ("ALIGN",         (1, 0), (1, -1), "RIGHT"),
-    ]
-    for i in range(1, len(secciones)):
-        res_cmds.append(("BACKGROUND", (0, i), (-1, i),
-                         AZUL_CLARO if i % 2 == 0 else BLANCO))
+        res_cmds = [
+            ("BACKGROUND",    (0, 0), (-1, 0), AZUL_OSCURO),
+            ("TOPPADDING",    (0, 0), (-1, -1), 6),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+            ("LEFTPADDING",   (0, 0), (-1, -1), 10),
+            ("RIGHTPADDING",  (0, 0), (-1, -1), 10),
+            ("GRID",          (0, 0), (-1, -1), 0.3, colors.HexColor("#BFCDE0")),
+            ("ALIGN",         (1, 0), (1, -1), "CENTER"),
+        ]
+        for i in range(1, len(secciones) + 1):
+            res_cmds.append(("BACKGROUND", (0, i), (-1, i),
+                             AZUL_CLARO if i % 2 == 0 else BLANCO))
 
-    res_t = Table(res_data, colWidths=[ancho * 0.65, ancho * 0.35])
-    res_t.setStyle(TableStyle(res_cmds))
-    story.append(res_t)
-    story.append(Spacer(1, 14))
+        res_t = Table(res_data, colWidths=[ancho * 0.75, ancho * 0.25])
+        res_t.setStyle(TableStyle(res_cmds))
+        story.append(res_t)
+        story.append(Spacer(1, 14))
 
-    _titulo_seccion(story, "Costos por Kilometraje", estilos, ancho)
+        _titulo_seccion(story, "Detalle por Kilometraje", estilos, ancho)
 
-    cols_show = ["KM", "Servicios"]
-    if incluir_terceros and "Servicios terceros" in df.columns and total_terc > 0:
-        cols_show.append("Servicios terceros")
-    if "Repuestos" in df.columns:
-        cols_show.append("Repuestos")
-    if "Fluidos" in df.columns:
-        cols_show.append("Fluidos")
-    cols_show.append("Total")
+        cols_show = ["KM", "Servicios"]
+        if incluir_terceros and "Servicios terceros" in df.columns and total_terc > 0:
+            cols_show.append("Servicios terceros")
+        if "Repuestos" in df.columns:
+            cols_show.append("Repuestos")
+        if "Fluidos" in df.columns:
+            cols_show.append("Fluidos")
 
-    df_res = df[cols_show].copy()
-    fila_t = {c: df_res[c].sum() if c != "KM" else "TOTAL" for c in cols_show}
-    df_res = pd.concat([df_res, pd.DataFrame([fila_t])], ignore_index=True)
-    df_res["KM"] = df_res["KM"].apply(
-        lambda x: f"{int(x) // 1000}K" if str(x).isdigit() else ("1K" if str(x) == "1000" else str(x))
-    )
+        df_res = df[cols_show].copy()
+        for col_sec in cols_show[1:]:
+            df_res[col_sec] = df_res[col_sec].apply(
+                lambda v: marca_sin_precio if pd.to_numeric(v, errors="coerce") > 0 else ""
+            )
+        df_res["KM"] = df_res["KM"].apply(
+            lambda x: f"{int(x) // 1000}K" if str(x).isdigit() else ("1K" if str(x) == "1000" else str(x))
+        )
 
-    n_cols  = len(cols_show)
-    w_km    = ancho * 0.12
-    w_resto = (ancho - w_km) / (n_cols - 1)
-    _tabla_df(story, df_res, [w_km] + [w_resto] * (n_cols - 1),
-              fmt_cols=set(cols_show) - {"KM"})
+        n_cols  = len(cols_show)
+        w_km    = ancho * 0.12
+        w_resto = (ancho - w_km) / (n_cols - 1)
+        _tabla_df(story, df_res, [w_km] + [w_resto] * (n_cols - 1),
+                  fmt_cols=set(cols_show) - {"KM"})
+    else:
+        _titulo_seccion(story, "Resumen de Costos por Sección", estilos, ancho)
+        secciones.append(("TOTAL GENERAL", total_gral))
+
+        res_data = [[
+            Paragraph("Sección", ParagraphStyle("h", fontName="Helvetica-Bold",
+                      fontSize=9, textColor=BLANCO, alignment=TA_LEFT)),
+            Paragraph("Monto Total (S/)", ParagraphStyle("h", fontName="Helvetica-Bold",
+                      fontSize=9, textColor=BLANCO, alignment=TA_RIGHT)),
+        ]]
+        for i, (sec, monto) in enumerate(secciones):
+            is_t = sec == "TOTAL GENERAL"
+            s_s  = ParagraphStyle("s", fontName="Helvetica-Bold" if is_t else "Helvetica",
+                                  fontSize=9, textColor=BLANCO if is_t else NEGRO, alignment=TA_LEFT)
+            s_m  = ParagraphStyle("m", fontName="Helvetica-Bold" if is_t else "Helvetica",
+                                  fontSize=9, textColor=BLANCO if is_t else NEGRO, alignment=TA_RIGHT)
+            res_data.append([Paragraph(sec, s_s), Paragraph(f"S/ {monto:,.2f}", s_m)])
+
+        res_cmds = [
+            ("BACKGROUND",    (0, 0), (-1, 0), AZUL_OSCURO),
+            ("BACKGROUND",    (0, len(secciones)), (-1, len(secciones)), ROJO_ACC),
+            ("TOPPADDING",    (0, 0), (-1, -1), 6),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+            ("LEFTPADDING",   (0, 0), (-1, -1), 10),
+            ("RIGHTPADDING",  (0, 0), (-1, -1), 10),
+            ("GRID",          (0, 0), (-1, -1), 0.3, colors.HexColor("#BFCDE0")),
+            ("ALIGN",         (1, 0), (1, -1), "RIGHT"),
+        ]
+        for i in range(1, len(secciones)):
+            res_cmds.append(("BACKGROUND", (0, i), (-1, i),
+                             AZUL_CLARO if i % 2 == 0 else BLANCO))
+
+        res_t = Table(res_data, colWidths=[ancho * 0.65, ancho * 0.35])
+        res_t.setStyle(TableStyle(res_cmds))
+        story.append(res_t)
+        story.append(Spacer(1, 14))
+
+        _titulo_seccion(story, "Costos por Kilometraje", estilos, ancho)
+
+        cols_show = ["KM", "Servicios"]
+        if incluir_terceros and "Servicios terceros" in df.columns and total_terc > 0:
+            cols_show.append("Servicios terceros")
+        if "Repuestos" in df.columns:
+            cols_show.append("Repuestos")
+        if "Fluidos" in df.columns:
+            cols_show.append("Fluidos")
+        cols_show.append("Total")
+
+        df_res = df[cols_show].copy()
+        fila_t = {c: df_res[c].sum() if c != "KM" else "TOTAL" for c in cols_show}
+        df_res = pd.concat([df_res, pd.DataFrame([fila_t])], ignore_index=True)
+        df_res["KM"] = df_res["KM"].apply(
+            lambda x: f"{int(x) // 1000}K" if str(x).isdigit() else ("1K" if str(x) == "1000" else str(x))
+        )
+
+        n_cols  = len(cols_show)
+        w_km    = ancho * 0.12
+        w_resto = (ancho - w_km) / (n_cols - 1)
+        _tabla_df(story, df_res, [w_km] + [w_resto] * (n_cols - 1),
+                  fmt_cols=set(cols_show) - {"KM"})
 
     doc.build(story)
     buffer.seek(0)
@@ -483,7 +592,7 @@ def generar_pdf_detallado(df, tabla_serv, tabla_completa,
                            incluir_terceros=True, tabla_terc=None,
                            tabla_fluidos=None,
                            cols_fijas_serv=3, cols_fijas_rep=7, cols_fijas_flu=7,
-                           kms_excluidos=None):
+                           kms_excluidos=None, marca_sin_precio=None):
     buffer = BytesIO()
     ancho  = ANCHO_A3
     doc = SimpleDocTemplate(
@@ -497,16 +606,19 @@ def generar_pdf_detallado(df, tabla_serv, tabla_completa,
     _cabecera(story, modelo_nombre, km_inicio, km_fin, "Reporte Detallado", estilos, ancho)
     _bloque_parametros(story, modelo_nombre, km_inicio, km_fin,
                        precio_hh, descuento_mo, descuento_extra, estilos, ancho,
-                       kms_excluidos=kms_excluidos)
+                       kms_excluidos=kms_excluidos, marca_sin_precio=marca_sin_precio)
 
     # ── 1. Mano de Obra ───────────────────────────────────────────────
-    _titulo_seccion(story, "1. Mano de Obra — Horas Estándar por KM", estilos, ancho)
+    tit_mo = "1. Mano de Obra — Detalle por KM" if marca_sin_precio else "1. Mano de Obra — Horas Estándar por KM"
+    _titulo_seccion(story, tit_mo, estilos, ancho)
     cols_fijas_s, cols_km_s = _separar_fijas_y_km(tabla_serv)
     km_cols_s = [c for c in cols_km_s
                  if pd.to_numeric(tabla_serv[c], errors="coerce").sum() > 0
                  or tabla_serv[c].astype(str).str.contains("INCL.").any()
                  or str(c) == "1K"]
     tabla_serv_pdf = tabla_serv[cols_fijas_s + km_cols_s]
+    if marca_sin_precio:
+        tabla_serv_pdf = _enmascarar_tabla_pdf(tabla_serv_pdf, km_cols_s, marca_sin_precio, es_material=False)
     _tabla_por_grupos(story, tabla_serv_pdf, font_size=7, grupo=22)
 
     # Notas de servicios agrupados
@@ -531,7 +643,8 @@ def generar_pdf_detallado(df, tabla_serv, tabla_completa,
     # ── 2. Terceros ───────────────────────────────────────────────────
     sec_num = 2
     if incluir_terceros and tabla_terc is not None:
-        _titulo_seccion(story, f"{sec_num}. Servicios de Terceros (S/) por KM", estilos, ancho)
+        tit_terc = f"{sec_num}. Servicios de Terceros — Detalle por KM" if marca_sin_precio else f"{sec_num}. Servicios de Terceros (S/) por KM"
+        _titulo_seccion(story, tit_terc, estilos, ancho)
         sec_num += 1
         cols_fijas_t, cols_km_t = _separar_fijas_y_km(tabla_terc)
         km_cols_t = [c for c in cols_km_t
@@ -539,11 +652,17 @@ def generar_pdf_detallado(df, tabla_serv, tabla_completa,
                      or tabla_terc[c].astype(str).str.contains("INCL.").any()
                      or str(c) == "1K"]
         tabla_terc_pdf = tabla_terc[cols_fijas_t + km_cols_t]
+        if marca_sin_precio:
+            tabla_terc_pdf = _enmascarar_tabla_pdf(tabla_terc_pdf, km_cols_t, marca_sin_precio, es_material=False)
+            fmt_terc = set()
+        else:
+            fmt_terc = set(km_cols_t)
         _tabla_por_grupos(story, tabla_terc_pdf,
-                          fmt_cols=set(km_cols_t), font_size=7, grupo=22)
+                          fmt_cols=fmt_terc, font_size=7, grupo=22)
 
     # ── 3. Repuestos ──────────────────────────────────────────────────
-    _titulo_seccion(story, f"{sec_num}. Repuestos — Detalle y Precios por KM", estilos, ancho)
+    tit_rep = f"{sec_num}. Repuestos — Detalle por KM" if marca_sin_precio else f"{sec_num}. Repuestos — Detalle y Precios por KM"
+    _titulo_seccion(story, tit_rep, estilos, ancho)
     sec_num += 1
 
     cols_fijas_r, cols_km_r = _separar_fijas_y_km(tabla_completa)
@@ -551,25 +670,35 @@ def generar_pdf_detallado(df, tabla_serv, tabla_completa,
                  if tabla_completa[c].replace("", None).notna().any()
                  or str(c) == "1K"]
     tabla_completa_pdf = tabla_completa[cols_fijas_r + km_cols_r]
-    fmt_rep = {"V.V.Unit.", "V.Venta", "V.Venta Final"} | set(km_cols_r)
+    if marca_sin_precio:
+        tabla_completa_pdf = _enmascarar_tabla_pdf(tabla_completa_pdf, km_cols_r, marca_sin_precio, es_material=True)
+        fmt_rep = set()
+    else:
+        fmt_rep = {"V.V.Unit.", "V.Venta", "V.Venta Final"} | set(km_cols_r)
     _tabla_por_grupos(story, tabla_completa_pdf,
                       fmt_cols=fmt_rep, font_size=7, grupo=22)
 
     # ── 4. Fluidos ────────────────────────────────────────────────────
     if tabla_fluidos is not None and not tabla_fluidos.empty:
-        _titulo_seccion(story, f"{sec_num}. Fluidos — Detalle y Precios por KM", estilos, ancho)
+        tit_flu = f"{sec_num}. Fluidos — Detalle por KM" if marca_sin_precio else f"{sec_num}. Fluidos — Detalle y Precios por KM"
+        _titulo_seccion(story, tit_flu, estilos, ancho)
         sec_num += 1
         cols_fijas_f, cols_km_f = _separar_fijas_y_km(tabla_fluidos)
         km_cols_f = [c for c in cols_km_f
                      if tabla_fluidos[c].replace("", None).notna().any()
                      or str(c) == "1K"]
         tabla_fluidos_pdf = tabla_fluidos[cols_fijas_f + km_cols_f]
-        fmt_flu = {"V.V.Unit.", "V.Venta", "V.Venta Final"} | set(km_cols_f)
+        if marca_sin_precio:
+            tabla_fluidos_pdf = _enmascarar_tabla_pdf(tabla_fluidos_pdf, km_cols_f, marca_sin_precio, es_material=True)
+            fmt_flu = set()
+        else:
+            fmt_flu = {"V.V.Unit.", "V.Venta", "V.Venta Final"} | set(km_cols_f)
         _tabla_por_grupos(story, tabla_fluidos_pdf,
                           fmt_cols=fmt_flu, font_size=7, grupo=22)
 
-    # ── Resumen por KM con IGV ────────────────────────────────────────
-    _titulo_seccion(story, "Resumen de Costos por Kilometraje", estilos, ancho)
+    # ── Resumen por KM con IGV (o Resumen de Cobertura por KM) ────────
+    tit_res = "Resumen por Kilometraje" if marca_sin_precio else "Resumen de Costos por Kilometraje"
+    _titulo_seccion(story, tit_res, estilos, ancho)
 
     cols_km = ["KM", "Servicios"]
     if incluir_terceros and "Servicios terceros" in df.columns:
@@ -581,10 +710,18 @@ def generar_pdf_detallado(df, tabla_serv, tabla_completa,
     cols_km.append("Total")
 
     df_res = df[cols_km].copy()
-    df_res["Sin IGV"]       = df_res["Total"].round(2)
-    df_res["Con IGV (18%)"] = (df_res["Total"] * 1.18).round(2)
     df_res["KM"] = df_res["KM"].apply(lambda x: f"{int(x) // 1000}K" if str(x).isdigit() else str(x))
     df_res = df_res[(df_res["Total"].fillna(0) > 0) | (df_res["KM"] == "1K")]
+
+    if marca_sin_precio:
+        df_res = df_res.drop(columns=["Total"])
+        for col_sec in [c for c in df_res.columns if c != "KM"]:
+            df_res[col_sec] = df_res[col_sec].apply(
+                lambda v: marca_sin_precio if pd.to_numeric(v, errors="coerce") > 0 else ""
+            )
+    else:
+        df_res["Sin IGV"]       = df_res["Total"].round(2)
+        df_res["Con IGV (18%)"] = (df_res["Total"] * 1.18).round(2)
 
     df_t = df_res.set_index("KM").T
     df_t.index.name = "Concepto"
@@ -601,7 +738,7 @@ def generar_pdf_detallado(df, tabla_serv, tabla_completa,
         grupo_cols = km_cols_all[g_start:g_start + GRUPO]
         df_grupo   = df_t[["Concepto"] + grupo_cols].copy()
 
-        if g_start + GRUPO >= len(km_cols_all):
+        if not marca_sin_precio and g_start + GRUPO >= len(km_cols_all):
             df_grupo["TOTAL"] = df_t.iloc[:, 1:].apply(
                 lambda row: pd.to_numeric(row, errors="coerce").sum(), axis=1
             ).round(2)
@@ -615,6 +752,9 @@ def generar_pdf_detallado(df, tabla_serv, tabla_completa,
         def _fmt_val(val, col_name, _fmt_cols=fmt_cols_t):
             if pd.isna(val) or val == "":
                 return ""
+            val_str = str(val).strip()
+            if val_str in ("X", "*"):
+                return val_str
             if col_name in _fmt_cols:
                 try:
                     return f"{float(val):,.2f}"
@@ -638,9 +778,11 @@ def generar_pdf_detallado(df, tabla_serv, tabla_completa,
             for col_name, val in row.items():
                 txt   = _fmt_val(val, col_name)
                 align = TA_CENTER if col_name in fmt_cols_t else TA_LEFT
+                is_mark = txt in ("X", "*")
                 st    = ParagraphStyle("d",
-                                       fontName="Helvetica-Bold" if row_color else "Helvetica",
-                                       fontSize=fs, textColor=txt_color,
+                                       fontName="Helvetica-Bold" if (row_color or is_mark) else "Helvetica",
+                                       fontSize=fs + (0.5 if is_mark else 0),
+                                       textColor=AZUL_OSCURO if is_mark else txt_color,
                                        alignment=align, leading=fs + 2)
                 fila.append(Paragraph(txt, st))
             data_t.append(fila)

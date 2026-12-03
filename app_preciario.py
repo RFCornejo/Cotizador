@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
 import os
+import sys
 import hashlib
 import procesador_bd as pbd
 import procesador_mad as pmad
@@ -9,9 +10,20 @@ import generar_pdf_profesional as gpp
 
 st.set_page_config(page_title="Sistema de Preciario de Mantenimientos Toyota", layout="wide")
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-BD_DIR = os.path.join(BASE_DIR, "BD")
-MAD_DIR = os.path.join(BASE_DIR, "MAD")
+
+def _resolver_recurso(nombre):
+    """Prioriza carpetas externas junto al .exe; si no existen, usa los recursos empaquetados."""
+    if getattr(sys, "frozen", False):
+        exe_dir = os.path.dirname(sys.executable)
+        externo = os.path.join(exe_dir, nombre)
+        if os.path.exists(externo):
+            return externo
+        return os.path.join(sys._MEIPASS, nombre)
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), nombre)
+
+
+BD_DIR = _resolver_recurso("BD")
+MAD_DIR = _resolver_recurso("MAD")
 
 # ==============================================================================
 # CARGA E INDEXACIÓN DEL CATÁLOGO DE MODELOS Y MAESTRO MAD
@@ -886,6 +898,23 @@ with col_op3:
         help="Une Mano de Obra, Servicios Terceros, Repuestos y Fluidos en una sola tabla continua manteniendo el orden."
     )
 
+col_pdf_op1, col_pdf_op2 = st.columns([2, 1])
+with col_pdf_op1:
+    ocultar_precios_pdf = st.checkbox(
+        "Ocultar precios y totales en los PDFs (mostrar símbolo en su lugar)",
+        value=False,
+        help="En los PDFs Resumido y Detallado, oculta precios unitarios, V.Venta Final, montos por KM y filas/columnas de totales, marcando con X o * donde aplique."
+    )
+with col_pdf_op2:
+    simbolo_sin_precio = st.radio(
+        "Símbolo de marca en PDF:",
+        ["X", "*"],
+        horizontal=True,
+        disabled=not ocultar_precios_pdf,
+        key="radio_simbolo_pdf"
+    )
+marca_sin_precio = simbolo_sin_precio if ocultar_precios_pdf else None
+
 def preparar_tabla_export(df_in, ocultar_cod, ocultar_det=False):
     t = df_in.copy()
     if ocultar_cod and "Código" in t.columns:
@@ -949,7 +978,7 @@ def _cached_generar_excel_una_hoja(df_hash, tabla_serv_hash, tabla_rep_hash, tab
 @st.cache_data(show_spinner=False)
 def _cached_generar_pdf_resumido(df_hash, tabla_serv_hash, tabla_rep_hash, tabla_flu_hash, tabla_terc_hash,
                                   modelo_nombre, km_inicio, km_fin, precio_hh, descuento_mo,
-                                  incluir_terceros, kms_excluidos_tup):
+                                  incluir_terceros, kms_excluidos_tup, marca_sin_precio):
     return gpp.generar_pdf_resumido(
         df=df,
         modelo_nombre=modelo_nombre,
@@ -960,13 +989,14 @@ def _cached_generar_pdf_resumido(df_hash, tabla_serv_hash, tabla_rep_hash, tabla
         descuento_extra=0,
         incluir_terceros=incluir_terceros,
         kms_excluidos=list(kms_excluidos_tup),
+        marca_sin_precio=marca_sin_precio,
     )
 
 @st.cache_data(show_spinner=False)
 def _cached_generar_pdf_detallado(df_hash, tabla_serv_hash, tabla_rep_hash, tabla_flu_hash, tabla_terc_hash,
                                    modelo_nombre, km_inicio, km_fin, precio_hh, descuento_mo,
                                    incluir_terceros, cols_fijas_serv, cols_fijas_rep, cols_fijas_flu,
-                                   kms_excluidos_tup):
+                                   kms_excluidos_tup, marca_sin_precio):
     return gpp.generar_pdf_detallado(
         df=df,
         tabla_serv=tabla_serv_export,
@@ -984,6 +1014,7 @@ def _cached_generar_pdf_detallado(df_hash, tabla_serv_hash, tabla_rep_hash, tabl
         cols_fijas_rep=cols_fijas_rep,
         cols_fijas_flu=cols_fijas_flu,
         kms_excluidos=list(kms_excluidos_tup),
+        marca_sin_precio=marca_sin_precio,
     )
 
 df_hash = _hash_df(df)
@@ -1005,7 +1036,7 @@ export_state_sig = (
     df_hash, t_serv_h, t_rep_h, t_flu_h, t_terc_h,
     modelo_nombre, km_inicio, km_fin, precio_hh, descuento_mo,
     incluir_terceros, kms_excluidos_tup, ocultar_codigos, ocultar_detalle_rep,
-    unificar_excel
+    unificar_excel, marca_sin_precio
 )
 if st.session_state.get("last_export_sig") != export_state_sig:
     for _k in ("excel_bytes", "excel_una_hoja_bytes", "pdf_resumido", "pdf_detallado"):
@@ -1055,7 +1086,7 @@ with col_btn3:
             st.session_state.pdf_resumido = _cached_generar_pdf_resumido(
                 df_hash, t_serv_h, t_rep_h, t_flu_h, t_terc_h,
                 modelo_nombre, km_inicio, km_fin, precio_hh, descuento_mo,
-                incluir_terceros, kms_excluidos_tup
+                incluir_terceros, kms_excluidos_tup, marca_sin_precio
             )
     if "pdf_resumido" in st.session_state and st.session_state.pdf_resumido:
         st.download_button(
@@ -1073,7 +1104,7 @@ with col_btn4:
                 df_hash, t_serv_h, t_rep_h, t_flu_h, t_terc_h,
                 modelo_nombre, km_inicio, km_fin, precio_hh, descuento_mo,
                 incluir_terceros, cols_fijas_serv, cols_fijas_rep, cols_fijas_flu,
-                kms_excluidos_tup
+                kms_excluidos_tup, marca_sin_precio
             )
     if "pdf_detallado" in st.session_state and st.session_state.pdf_detallado:
         st.download_button(
