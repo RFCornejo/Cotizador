@@ -269,7 +269,7 @@ if "kms_excluidos" in st.session_state:
 
 col_opt1, col_opt2 = st.columns([1, 1])
 with col_opt1:
-    incluir_terceros = st.checkbox("Incluir servicios de terceros (Lavado, Balanceo, Gastos Operativos)", value=True)
+    incluir_terceros = st.checkbox("Incluir servicios complementarios (Lavado, Balanceo, Gastos Operativos)", value=True)
 with col_opt2:
     kms_excluidos = st.multiselect(
         "Excluir mantenimientos del rango (opcional)",
@@ -407,7 +407,7 @@ for km in kms:
             "Servicios": 0.0,
         }
         if incluir_terceros:
-            fila_km["Servicios terceros"] = 0.0
+            fila_km["Servicios complementarios"] = 0.0
         fila_km["Repuestos"] = 0.0
         fila_km["Fluidos"] = 0.0
         fila_km["Total"] = 0.0
@@ -418,7 +418,7 @@ for km in kms:
     horas = serv_horas.get(km, 0.0)
     total_serv = horas * precio_hh * (1 - descuento_mo / 100)
 
-    # Terceros
+    # Servicios Complementarios
     total_terc = 0.0
     if incluir_terceros:
         for t_item in terceros_items:
@@ -435,7 +435,7 @@ for km in kms:
         "Servicios": total_serv,
     }
     if incluir_terceros:
-        fila_km["Servicios terceros"] = total_terc
+        fila_km["Servicios complementarios"] = total_terc
     fila_km["Repuestos"] = total_rep
     fila_km["Fluidos"] = total_flu
     fila_km["Total"] = total
@@ -453,7 +453,7 @@ fila_total_df = {
     "Servicios": df["Servicios"].sum(),
 }
 if incluir_terceros:
-    fila_total_df["Servicios terceros"] = df["Servicios terceros"].sum()
+    fila_total_df["Servicios complementarios"] = df["Servicios complementarios"].sum()
 fila_total_df["Repuestos"] = df["Repuestos"].sum()
 fila_total_df["Fluidos"] = df["Fluidos"].sum()
 fila_total_df["Total"] = df["Total"].sum()
@@ -473,7 +473,7 @@ fmt_cols_display = {
     "Total": lambda x: f"{x:,.2f}" if isinstance(x, (int, float)) else x,
 }
 if incluir_terceros:
-    fmt_cols_display["Servicios terceros"] = lambda x: f"{x:,.2f}" if isinstance(x, (int, float)) else x
+    fmt_cols_display["Servicios complementarios"] = lambda x: f"{x:,.2f}" if isinstance(x, (int, float)) else x
 
 st.dataframe(
     df_display.style.apply(bold_df, axis=1).format(fmt_cols_display),
@@ -484,7 +484,7 @@ st.dataframe(
 col_met1, col_met2, col_met3, col_met4 = st.columns(4)
 col_met1.metric("Mano de Obra (sin IGV)", f"S/ {df['Servicios'].sum():,.2f}")
 if incluir_terceros:
-    col_met2.metric("Servicios Terceros", f"S/ {df['Servicios terceros'].sum():,.2f}")
+    col_met2.metric("Servicios Complementarios", f"S/ {df['Servicios complementarios'].sum():,.2f}")
     col_met3.metric("Repuestos (sin IGV)", f"S/ {df['Repuestos'].sum():,.2f}")
     col_met4.metric("Fluidos (sin IGV)", f"S/ {df['Fluidos'].sum():,.2f}")
 else:
@@ -651,13 +651,13 @@ def render_acciones_items(
 
 
 # ==============================================================================
-# 3. TABLA SERVICIOS TERCEROS
+# 3. TABLA SERVICIOS COMPLEMENTARIOS
 # ==============================================================================
 
 tabla_terc = None
 if incluir_terceros:
     st.markdown("---")
-    st.subheader("🚙 Detalle de Servicios y Productos de Terceros")
+    st.subheader("🚙 Detalle de Servicios Complementarios")
 
     if terceros_items:
         st.caption("💡 *Puedes editar directamente el monto (S/) de cada KM o agregar/retirar servicios o productos desde el catálogo MAD o personalizados.*")
@@ -718,20 +718,20 @@ if incluir_terceros:
             st.rerun()
 
         st.markdown(
-            f"**Total Servicios Terceros en el rango:** `S/ {df['Servicios terceros'].sum():,.2f}` | "
+            f"**Total Servicios Complementarios en el rango:** `S/ {df['Servicios complementarios'].sum():,.2f}` | "
             f"**Total ítems:** `{len(st.session_state.items_terceros)}`"
         )
     else:
-        st.info("No hay servicios o productos de terceros en esta cotización. Puedes agregar uno usando el panel inferior.")
+        st.info("No hay servicios complementarios en esta cotización. Puedes agregar uno usando el panel inferior.")
 
     render_acciones_items(
         items_list=st.session_state.items_terceros,
         suffix="terc",
-        nombre_singular="Servicio / Producto Tercero",
-        nombre_plural="Servicios / Productos de Terceros",
+        nombre_singular="Servicio Complementario",
+        nombre_plural="Servicios Complementarios",
         tipo_item="TERCERO",
         placeholder_mad="Ej: 90915, aditivo, lavado, kit...",
-        placeholder_cod="Ej: CUST-TERC-01",
+        placeholder_cod="Ej: CUST-COMP-01",
         placeholder_desc="Ej: Alineamiento y balanceo / Accesorio externo",
         es_tercero=True,
     )
@@ -875,9 +875,9 @@ render_acciones_items(
 
 # Botón general para restaurar catálogo original
 st.markdown("---")
-if st.button("🔄 Restaurar Terceros, Repuestos y Fluidos originales del modelo (BD/MAD)", key="btn_reset_full_catalog"):
+if st.button("🔄 Restaurar Servicios Complementarios, Repuestos y Fluidos originales del modelo (BD/MAD)", key="btn_reset_full_catalog"):
     inicializar_items_modelo()
-    st.success("Lista de terceros, repuestos y fluidos restaurada al estado original de la base de datos y MAD.")
+    st.success("Lista de servicios complementarios, repuestos y fluidos restaurada al estado original de la base de datos y MAD.")
     st.rerun()
 
 # ==============================================================================
@@ -895,7 +895,7 @@ with col_op3:
     unificar_excel = st.checkbox(
         "Unificar todo en una sola tabla (Excel 1 Hoja)",
         value=False,
-        help="Une Mano de Obra, Servicios Terceros, Repuestos y Fluidos en una sola tabla continua manteniendo el orden."
+        help="Une Mano de Obra, Servicios Complementarios, Repuestos y Fluidos en una sola tabla continua manteniendo el orden."
     )
 
 col_pdf_op1, col_pdf_op2 = st.columns([2, 1])
@@ -903,7 +903,7 @@ with col_pdf_op1:
     ocultar_precios_pdf = st.checkbox(
         "Ocultar precios y totales en los PDFs (mostrar símbolo en su lugar)",
         value=False,
-        help="En los PDFs Resumido y Detallado, oculta precios unitarios, V.Venta Final, montos por KM y filas/columnas de totales, marcando con X o * donde aplique."
+        help="En PDF Resumido oculta montos y totales (marcando con X o *). En PDF Detallado oculta precios y totales en Mano de Obra, Servicios Complementarios, Repuestos y Fluidos, manteniendo visibles los totales en el cuadro final Resumen de Costos por Kilometraje."
     )
 with col_pdf_op2:
     simbolo_sin_precio = st.radio(

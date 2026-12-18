@@ -163,7 +163,7 @@ def _hoja_portada(wb, modelo_nombre, km_inicio, km_fin, precio_hh,
         ("Fluidos",             total_flu),
     ]
     if incluir_terceros and total_terc > 0:
-        secciones.insert(1, ("Servicios de Terceros", total_terc))
+        secciones.insert(1, ("Servicios Complementarios", total_terc))
 
     total_general = total_mo + total_rep + total_flu + (total_terc if (incluir_terceros and total_terc > 0) else 0)
 
@@ -272,7 +272,7 @@ def _hoja_preciario(wb, df):
     ws = wb.create_sheet("Preciario")
     _escribir_tabla(ws, df, start_row=2,
                     title="Resumen de Costos por Kilometraje",
-                    currency_cols=["Servicios", "Servicios terceros", "Repuestos", "Fluidos", "Total"])
+                    currency_cols=["Servicios", "Servicios complementarios", "Repuestos", "Fluidos", "Total"])
     _set_col_widths(ws, {"A":8, "B":16, "C":20, "D":16, "E":16, "F":16, "G":16, "H":16})
 
 
@@ -296,13 +296,13 @@ def _hoja_servicios(wb, tabla_serv):
             ws.column_dimensions[get_column_letter(i)].width = 11
 
 
-# ─── HOJA TERCEROS ────────────────────────────────────────────────────
+# ─── HOJA SERVICIOS COMPLEMENTARIOS ─────────────────────────────────────
 def _hoja_terceros(wb, tabla_terc):
-    ws = wb.create_sheet("Servicios Terceros")
+    ws = wb.create_sheet("Serv. Complementarios")
     tiene_codigo = "Código" in tabla_terc.columns
     km_start = 4 if tiene_codigo else 3
     _escribir_tabla(ws, tabla_terc, start_row=2,
-                    title="Detalle de Servicios de Terceros (S/) por KM",
+                    title="Detalle de Servicios Complementarios (S/) por KM",
                     km_cols_start=km_start)
     ws.column_dimensions["A"].width = 6
     if tiene_codigo:
@@ -360,7 +360,7 @@ def generar_excel_profesional(df, tabla_serv, tabla_repuestos, tabla_fluidos=Non
 
     # Calcular totales por sección desde df
     total_mo   = df["Servicios"].sum() if "Servicios" in df.columns else 0.0
-    total_terc = df["Servicios terceros"].sum() if ("Servicios terceros" in df.columns and incluir_terceros) else 0.0
+    total_terc = df["Servicios complementarios"].sum() if ("Servicios complementarios" in df.columns and incluir_terceros) else 0.0
     total_rep  = df["Repuestos"].sum() if "Repuestos" in df.columns else 0.0
     total_flu  = df["Fluidos"].sum() if "Fluidos" in df.columns else 0.0
 
@@ -1019,12 +1019,12 @@ def generar_excel_detallado_una_hoja(df, tabla_serv, tabla_repuestos, tabla_flui
     r = _escribir_notas_servicios(ws, r, tabla_serv, len(serv_cols))
     r += 1
 
-    # ── 4. Sección 2: Servicios de Terceros ───────────────────────────
+    # ── 4. Sección 2: Servicios Complementarios ─────────────────────────
     sec_num = 2
     terc_total_cells = {}
     if incluir_terceros and tabla_terc is not None and not tabla_terc.empty:
         terc_cols = list(tabla_terc.columns)
-        r = _titulo_seccion_hoja(ws, r, len(terc_cols), f"{sec_num}. Servicios de Terceros (S/) por KM")
+        r = _titulo_seccion_hoja(ws, r, len(terc_cols), f"{sec_num}. Servicios Complementarios (S/) por KM")
         sec_num += 1
 
         for col_idx, col_name in enumerate(terc_cols, start=1):
@@ -1121,7 +1121,7 @@ def generar_excel_detallado_una_hoja(df, tabla_serv, tabla_repuestos, tabla_flui
         ("Servicios", mo_total_s_cells),
     ]
     if incluir_terceros and terc_total_cells:
-        conceptos_filas.append(("Servicios terceros", terc_total_cells))
+        conceptos_filas.append(("Servicios complementarios", terc_total_cells))
     conceptos_filas.append(("Repuestos", rep_total_cells))
     if tiene_fluidos:
         conceptos_filas.append(("Fluidos", flu_total_cells))

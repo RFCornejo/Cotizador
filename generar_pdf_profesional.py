@@ -452,7 +452,7 @@ def generar_pdf_resumido(df, modelo_nombre, km_inicio, km_fin,
                        kms_excluidos=kms_excluidos, marca_sin_precio=marca_sin_precio)
 
     total_mo   = df["Servicios"].sum() if "Servicios" in df.columns else 0.0
-    total_terc = df["Servicios terceros"].sum() if ("Servicios terceros" in df.columns and incluir_terceros) else 0.0
+    total_terc = df["Servicios complementarios"].sum() if ("Servicios complementarios" in df.columns and incluir_terceros) else 0.0
     total_rep  = df["Repuestos"].sum() if "Repuestos" in df.columns else 0.0
     total_flu  = df["Fluidos"].sum() if "Fluidos" in df.columns else 0.0
     total_gral = df["Total"].sum() if "Total" in df.columns else 0.0
@@ -461,7 +461,7 @@ def generar_pdf_resumido(df, modelo_nombre, km_inicio, km_fin,
     if "Fluidos" in df.columns:
         secciones.append(("Fluidos", total_flu))
     if incluir_terceros and total_terc > 0:
-        secciones.insert(1, ("Servicios de Terceros", total_terc))
+        secciones.insert(1, ("Servicios Complementarios", total_terc))
 
     if marca_sin_precio:
         _titulo_seccion(story, "Resumen de Secciones Incluidas", estilos, ancho)
@@ -498,8 +498,8 @@ def generar_pdf_resumido(df, modelo_nombre, km_inicio, km_fin,
         _titulo_seccion(story, "Detalle por Kilometraje", estilos, ancho)
 
         cols_show = ["KM", "Servicios"]
-        if incluir_terceros and "Servicios terceros" in df.columns and total_terc > 0:
-            cols_show.append("Servicios terceros")
+        if incluir_terceros and "Servicios complementarios" in df.columns and total_terc > 0:
+            cols_show.append("Servicios complementarios")
         if "Repuestos" in df.columns:
             cols_show.append("Repuestos")
         if "Fluidos" in df.columns:
@@ -559,8 +559,8 @@ def generar_pdf_resumido(df, modelo_nombre, km_inicio, km_fin,
         _titulo_seccion(story, "Costos por Kilometraje", estilos, ancho)
 
         cols_show = ["KM", "Servicios"]
-        if incluir_terceros and "Servicios terceros" in df.columns and total_terc > 0:
-            cols_show.append("Servicios terceros")
+        if incluir_terceros and "Servicios complementarios" in df.columns and total_terc > 0:
+            cols_show.append("Servicios complementarios")
         if "Repuestos" in df.columns:
             cols_show.append("Repuestos")
         if "Fluidos" in df.columns:
@@ -640,10 +640,10 @@ def generar_pdf_detallado(df, tabla_serv, tabla_completa,
             story.append(Spacer(1, 3))
         story.append(Spacer(1, 8))
 
-    # ── 2. Terceros ───────────────────────────────────────────────────
+    # ── 2. Servicios Complementarios ────────────────────────────────────
     sec_num = 2
     if incluir_terceros and tabla_terc is not None:
-        tit_terc = f"{sec_num}. Servicios de Terceros — Detalle por KM" if marca_sin_precio else f"{sec_num}. Servicios de Terceros (S/) por KM"
+        tit_terc = f"{sec_num}. Servicios Complementarios — Detalle por KM" if marca_sin_precio else f"{sec_num}. Servicios Complementarios (S/) por KM"
         _titulo_seccion(story, tit_terc, estilos, ancho)
         sec_num += 1
         cols_fijas_t, cols_km_t = _separar_fijas_y_km(tabla_terc)
@@ -696,13 +696,12 @@ def generar_pdf_detallado(df, tabla_serv, tabla_completa,
         _tabla_por_grupos(story, tabla_fluidos_pdf,
                           fmt_cols=fmt_flu, font_size=7, grupo=22)
 
-    # ── Resumen por KM con IGV (o Resumen de Cobertura por KM) ────────
-    tit_res = "Resumen por Kilometraje" if marca_sin_precio else "Resumen de Costos por Kilometraje"
-    _titulo_seccion(story, tit_res, estilos, ancho)
+    # ── Resumen por KM con IGV (siempre muestra los montos y totales) ─
+    _titulo_seccion(story, "Resumen de Costos por Kilometraje", estilos, ancho)
 
     cols_km = ["KM", "Servicios"]
-    if incluir_terceros and "Servicios terceros" in df.columns:
-        cols_km.append("Servicios terceros")
+    if incluir_terceros and "Servicios complementarios" in df.columns:
+        cols_km.append("Servicios complementarios")
     if "Repuestos" in df.columns:
         cols_km.append("Repuestos")
     if "Fluidos" in df.columns:
@@ -713,15 +712,8 @@ def generar_pdf_detallado(df, tabla_serv, tabla_completa,
     df_res["KM"] = df_res["KM"].apply(lambda x: f"{int(x) // 1000}K" if str(x).isdigit() else str(x))
     df_res = df_res[(df_res["Total"].fillna(0) > 0) | (df_res["KM"] == "1K")]
 
-    if marca_sin_precio:
-        df_res = df_res.drop(columns=["Total"])
-        for col_sec in [c for c in df_res.columns if c != "KM"]:
-            df_res[col_sec] = df_res[col_sec].apply(
-                lambda v: marca_sin_precio if pd.to_numeric(v, errors="coerce") > 0 else ""
-            )
-    else:
-        df_res["Sin IGV"]       = df_res["Total"].round(2)
-        df_res["Con IGV (18%)"] = (df_res["Total"] * 1.18).round(2)
+    df_res["Sin IGV"]       = df_res["Total"].round(2)
+    df_res["Con IGV (18%)"] = (df_res["Total"] * 1.18).round(2)
 
     df_t = df_res.set_index("KM").T
     df_t.index.name = "Concepto"
@@ -738,7 +730,7 @@ def generar_pdf_detallado(df, tabla_serv, tabla_completa,
         grupo_cols = km_cols_all[g_start:g_start + GRUPO]
         df_grupo   = df_t[["Concepto"] + grupo_cols].copy()
 
-        if not marca_sin_precio and g_start + GRUPO >= len(km_cols_all):
+        if g_start + GRUPO >= len(km_cols_all):
             df_grupo["TOTAL"] = df_t.iloc[:, 1:].apply(
                 lambda row: pd.to_numeric(row, errors="coerce").sum(), axis=1
             ).round(2)
