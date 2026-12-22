@@ -6,21 +6,53 @@ Optimizado con caché en formato Parquet para carga instantánea (<0.1s).
 """
 
 import os
+import hashlib
 import pandas as pd
+
+
+def _md5_archivo(ruta):
+    """Calcula el hash MD5 de un archivo en bloques para detectar cambios de contenido."""
+    h = hashlib.md5()
+    with open(ruta, "rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
 
 def cargar_catalogo_mad(carpeta_mad="MAD"):
     """
-    Carga el catálogo de materiales MAD desde MAD/MAD.parquet si existe y está actualizado.
-    Si no existe o si MAD.xlsx fue modificado, lee MAD.xlsx y genera MAD.parquet.
+    Carga el catálogo de materiales MAD desde MAD/MAD.parquet si está sincronizado con MAD.xlsx.
+    Si MAD.xlsx es nuevo o fue modificado (verificado por hash MD5 o fecha), regenera MAD.parquet.
     Retorna (df_mad, lookup_dict).
     """
     mad_xlsx = os.path.join(carpeta_mad, "MAD.xlsx")
     mad_parquet = os.path.join(carpeta_mad, "MAD.parquet")
+    mad_meta = os.path.join(carpeta_mad, "MAD.meta")
 
-    if os.path.exists(mad_parquet):
-        df_mad = pd.read_parquet(mad_parquet, engine='pyarrow')
-    elif os.path.exists(mad_xlsx):
-        # Leer columnas esenciales de MAD.xlsx si no existe parquet
+    regenerar = False
+    xlsx_hash = None
+
+    if os.path.exists(mad_xlsx):
+        xlsx_hash = _md5_archivo(mad_xlsx)
+        if not os.path.exists(mad_parquet):
+            regenerar = True
+        elif os.path.exists(mad_meta):
+            try:
+                with open(mad_meta, "r", encoding="utf-8") as f:
+                    saved_hash = f.read().strip()
+                if saved_hash != xlsx_hash:
+                    regenerar = True
+            except Exception:
+                regenerar = True
+        else:
+            # Sin archivo .meta previo: si MAD.xlsx es más reciente que MAD.parquet, regenerar
+            if os.path.getmtime(mad_xlsx) > os.path.getmtime(mad_parquet):
+                regenerar = True
+    elif not os.path.exists(mad_parquet):
+        raise FileNotFoundError(f"No se encontró ni {mad_parquet} ni {mad_xlsx}")
+
+    if regenerar:
+        # Leer columnas esenciales de MAD.xlsx
         cols = ['Código', 'Descripción', 'VVP', 'DCTO']
         try:
             df_sample = pd.read_excel(mad_xlsx, nrows=1)
@@ -34,11 +66,17 @@ def cargar_catalogo_mad(carpeta_mad="MAD"):
         df_mad['Descripción'] = df_mad['Descripción'].astype(str).str.strip()
         df_mad['VVP'] = pd.to_numeric(df_mad['VVP'], errors='coerce').fillna(0.0)
         df_mad['DCTO'] = pd.to_numeric(df_mad['DCTO'], errors='coerce').fillna(0.0)
-        
-        # Guardar en parquet para lecturas instantáneas posteriores
+
+        # Guardar en parquet y registrar hash MD5 para lecturas instantáneas posteriores
         df_mad.to_parquet(mad_parquet, engine='pyarrow', index=False)
+        if xlsx_hash:
+            with open(mad_meta, "w", encoding="utf-8") as f:
+                f.write(xlsx_hash)
     else:
-        raise FileNotFoundError(f"No se encontró ni {mad_parquet} ni {mad_xlsx}")
+        df_mad = pd.read_parquet(mad_parquet, engine='pyarrow')
+        if xlsx_hash and not os.path.exists(mad_meta):
+            with open(mad_meta, "w", encoding="utf-8") as f:
+                f.write(xlsx_hash)
 
     lookup = construir_indice_mad(df_mad)
     return df_mad, lookup
